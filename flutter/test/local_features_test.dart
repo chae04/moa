@@ -61,41 +61,46 @@ void main() {
     date: date ?? today,
   );
 
-  group('저축·투자에서 꺼내 쓴 지출', () {
-    test('카테고리 사용액에서는 빠지고, 지출 합계·통계에는 포함, 홈 저축 합계는 꺼낸 만큼 줄어듦', () async {
+  group('봉투에서 꺼내 쓴 지출', () {
+    test('카테고리 사용액에서는 빠지고 그 봉투에서 빠짐, 지출 합계·통계에는 포함', () async {
       await transactions.addTransaction(tx(type: '수입', amount: 1000000, category: '월급'));
-      await transactions.addTransaction(tx(type: '지출', amount: 50000, category: '의료', fundSource: '저축'));
+      await transactions.addTransaction(
+        tx(type: '지출', amount: 50000, category: '의료', fundSource: '저축'),
+      );
 
       final h = await home.getHome(now.year, now.month);
       expect(h.totalExpense, 50000); // 지출 합계에는 포함
-      expect(h.totalSaving, 150000); // 자동 저축 200,000 - 저축에서 꺼낸 50,000
-      expect(h.totalInvest, 100000); // 투자는 그대로
+      expect(h.savingEnvelope.budget, 200000); // 1,000,000 × 20%
+      expect(h.savingEnvelope.remaining, 150000); // 저축 봉투에서 50,000 꺼냄
+      expect(h.investEnvelope.remaining, 100000); // 투자 봉투는 그대로
+      expect(h.totalSaving, 0); // 실제로 저축한 돈은 없음
       expect(h.categories.single.used, 0); // 생활비 사용액에는 안 들어감
-      expect(h.dailyExpenses.single.amount, 50000); // 달력에는 표시
 
       final list = await transactions.getMonthlyTransactions(now.year, now.month);
       final spent = list.firstWhere((t) => t.fundSource != null);
       expect(spent.budgetCategoryId, isNull);
-      expect(spent.sourceLabel, '저축에서');
+      expect(spent.sourceLabel, '저축 봉투에서');
 
       final c = await stats.getCategoryStats(now.year, now.month);
       expect(c.categories.single.category, '의료');
     });
 
-    test('이번 달 넣은 것보다 많이 꺼내면 음수', () async {
-      await transactions.addTransaction(tx(type: '지출', amount: 30000, category: '의료', fundSource: '투자'));
+    test('봉투 예산보다 많이 꺼내면 남은 돈이 음수', () async {
+      await transactions.addTransaction(
+        tx(type: '지출', amount: 30000, category: '의료', fundSource: '투자'),
+      );
       final h = await home.getHome(now.year, now.month);
-      expect(h.totalInvest, -30000); // 이번 달 투자 0 - 꺼낸 30,000
-      expect(h.totalSaving, 0);
+      expect(h.investEnvelope.remaining, -30000); // 수입이 없어서 예산 0 - 꺼낸 30,000
     });
 
-    test('지출에서만 선택 가능, 저축·투자만 허용', () async {
+    test('출처는 저축 또는 투자 봉투만, 저축 거래는 저축 봉투만', () async {
       await expectLater(
         () => transactions.addTransaction(tx(type: '저축', amount: 1000, fundSource: '투자')),
-        throwsAppException('저축·투자에서 꺼내 쓰기는 지출에서만 선택할 수 있어요.'),
+        throwsAppException('저축은 저축 봉투나 예산 카테고리에서만 가져올 수 있어요.'),
       );
       await expectLater(
-        () => transactions.addTransaction(tx(type: '지출', amount: 1000, fundSource: '비상금')),
+        () =>
+            transactions.addTransaction(tx(type: '지출', amount: 1000, fundSource: '비상금')),
         throwsAppException('출처는 저축 또는 투자여야 합니다.'),
       );
     });
@@ -118,8 +123,12 @@ void main() {
       expect(before.todayRemaining, todayBudget);
       expect(before.dailyBudget, future(todayBudget));
 
-      await transactions.addTransaction(tx(type: '지출', amount: 1000, budgetCategoryId: living));
-      await transactions.addTransaction(tx(type: '지출', amount: 5000, fundSource: '저축')); // 일일 예산 밖
+      await transactions.addTransaction(
+        tx(type: '지출', amount: 1000, budgetCategoryId: living),
+      );
+      await transactions.addTransaction(
+        tx(type: '지출', amount: 5000, fundSource: '저축'),
+      ); // 일일 예산 밖
 
       final after = await home.getHome(now.year, now.month);
       expect(after.todayBudget, todayBudget); // 그날은 그대로
@@ -132,7 +141,9 @@ void main() {
       final living = (await db.select(db.budgetCategories).get()).single.id;
       await transactions.addTransaction(tx(type: '수입', amount: 1000000, category: '월급'));
       final spent = todayBudget + 50000; // 50,000원 초과
-      await transactions.addTransaction(tx(type: '지출', amount: spent, budgetCategoryId: living));
+      await transactions.addTransaction(
+        tx(type: '지출', amount: spent, budgetCategoryId: living),
+      );
 
       final h = await home.getHome(now.year, now.month);
       expect(h.todayBudget, todayBudget);
@@ -151,6 +162,86 @@ void main() {
     });
   });
 
+  group('지난달 남은 돈 넘기기 (이월)', () {
+    // 생활비 70%(일일), 저축 20%, 투자 10% 비율을 두 달 전부터 적용 (첫 실행 설정은 이번 달부터라 앞으로 당김)
+    final lastMonth = DateTime(now.year, now.month - 1, 1);
+    final twoMonthsAgo = DateTime(now.year, now.month - 2, 1);
+    late int living;
+
+    setUp(() async {
+      living = (await db.select(db.budgetCategories).get()).single.id;
+      final from = monthOf(twoMonthsAgo);
+      await db
+          .into(db.ratioSets)
+          .insert(
+            RatioSetsCompanion.insert(applyFrom: from, savingRatio: 20, investRatio: 10),
+          );
+      await db
+          .into(db.ratioItems)
+          .insert(
+            RatioItemsCompanion.insert(applyFrom: from, categoryId: living, ratio: 70),
+          );
+    });
+
+    Future<void> income(DateTime date, int amount) => transactions.addTransaction(
+      tx(type: '수입', amount: amount, category: '월급', date: date),
+    );
+    Future<void> spend(DateTime date, int amount) => transactions.addTransaction(
+      tx(type: '지출', amount: amount, budgetCategoryId: living, date: date),
+    );
+
+    test('지난달 남은 돈이 이번 달 예산에 더해짐 (카테고리·저축 봉투)', () async {
+      await income(lastMonth, 1000000); // 생활비 700,000 / 저축 200,000 / 투자 100,000
+      await spend(lastMonth, 600000); // 생활비 100,000 남음
+      await transactions.addTransaction(
+        tx(type: '저축', amount: 150000, category: '저축', fundSource: '저축', date: lastMonth),
+      ); // 저축 봉투 50,000 남음
+      await income(today, 1000000);
+
+      final h = await home.getHome(now.year, now.month);
+      final c = h.categories.single;
+      expect(c.budget, 700000); // 이번 달 예산은 그대로
+      expect(c.carryover, 100000);
+      expect(c.remaining, 800000);
+      expect(h.savingEnvelope.carryover, 50000);
+      expect(h.savingEnvelope.remaining, 250000);
+      expect(h.investEnvelope.carryover, 100000); // 지난달 투자 봉투는 하나도 안 씀
+    });
+
+    test('지난달 초과한 만큼 이번 달 예산에서 빠짐', () async {
+      await income(lastMonth, 1000000);
+      await spend(lastMonth, 730000); // 30,000 초과
+      await income(today, 1000000);
+      final c = (await home.getHome(now.year, now.month)).categories.single;
+      expect(c.carryover, -30000);
+      expect(c.remaining, 670000);
+    });
+
+    test('계속 누적: 두 달 전 남은 돈도 지난달을 거쳐 이번 달까지', () async {
+      await income(twoMonthsAgo, 1000000);
+      await spend(twoMonthsAgo, 690000); // 10,000 남음
+      await income(lastMonth, 1000000);
+      await spend(lastMonth, 680000); // 20,000 남음
+      final c = (await home.getHome(now.year, now.month)).categories.single;
+      expect(c.carryover, 30000);
+      // 지난달 화면에서는 두 달 전 것만 넘어옴
+      final last = (await home.getHome(
+        lastMonth.year,
+        lastMonth.month,
+      )).categories.single;
+      expect(last.carryover, 10000);
+      expect(last.remaining, 30000);
+    });
+
+    test('하루 추천 금액도 넘어온 돈을 포함해서 계산', () async {
+      await income(today, 1000000);
+      final before = (await home.getHome(now.year, now.month)).todayBudget!;
+      await income(lastMonth, 1000000); // 지난달 생활비 700,000을 하나도 안 씀 → 이번 달로
+      final after = (await home.getHome(now.year, now.month)).todayBudget!;
+      expect(after > before, true);
+    });
+  });
+
   group('수입·지출 카테고리', () {
     test('기본 목록이 들어가 있고, 추가·이름 변경·삭제 규칙', () async {
       expect((await entries.getCategories('수입')).map((c) => c.name), ['월급', '용돈', '기타']);
@@ -158,7 +249,10 @@ void main() {
 
       await entries.addCategory('지출', '병원');
       expect((await entries.getCategories('지출')).last.name, '병원');
-      await expectLater(() => entries.addCategory('지출', '병원'), throwsAppException('이미 있는 카테고리예요.'));
+      await expectLater(
+        () => entries.addCategory('지출', '병원'),
+        throwsAppException('이미 있는 카테고리예요.'),
+      );
       await entries.addCategory('수입', '병원'); // 종류가 다르면 같은 이름 가능
 
       final hospital = (await entries.getCategories('지출')).last;
@@ -185,13 +279,22 @@ void main() {
     test('카테고리별 지출은 큰 순, 1년 추이는 월별 수입 - 지출', () async {
       final living = (await db.select(db.budgetCategories).get()).single.id;
       await transactions.addTransaction(tx(type: '수입', amount: 300000, category: '월급'));
-      await transactions.addTransaction(tx(type: '지출', amount: 10000, category: '교통', budgetCategoryId: living));
-      await transactions.addTransaction(tx(type: '지출', amount: 30000, category: '식비', budgetCategoryId: living));
-      await transactions.addTransaction(tx(type: '지출', amount: 5000, category: '식비', budgetCategoryId: living));
+      await transactions.addTransaction(
+        tx(type: '지출', amount: 10000, category: '교통', budgetCategoryId: living),
+      );
+      await transactions.addTransaction(
+        tx(type: '지출', amount: 30000, category: '식비', budgetCategoryId: living),
+      );
+      await transactions.addTransaction(
+        tx(type: '지출', amount: 5000, category: '식비', budgetCategoryId: living),
+      );
 
       final c = await stats.getCategoryStats(now.year, now.month);
       expect(c.totalExpense, 45000);
-      expect(c.categories.map((x) => '${x.category}:${x.amount}'), ['식비:35000', '교통:10000']);
+      expect(c.categories.map((x) => '${x.category}:${x.amount}'), [
+        '식비:35000',
+        '교통:10000',
+      ]);
 
       final y = await stats.getYearlyStats(now.year);
       expect(y.months.length, 12);
@@ -205,15 +308,22 @@ void main() {
 
   test('백업 v2: 수입·지출 카테고리와 꺼내 쓴 지출 출처까지 되살림', () async {
     await entries.addCategory('지출', '병원');
-    await transactions.addTransaction(tx(type: '지출', amount: 7000, category: '병원', fundSource: '투자'));
+    await transactions.addTransaction(
+      tx(type: '지출', amount: 7000, category: '병원', fundSource: '투자'),
+    );
     final json = await BackupService(db).exportJson();
 
     final other = AppDatabase(NativeDatabase.memory());
     addTearDown(other.close);
     await BackupService(other).importJson(json);
 
-    expect((await LocalEntryCategoryRepository(other).getCategories('지출')).last.name, '병원');
-    final restored = await LocalTransactionRepository(other).getMonthlyTransactions(now.year, now.month);
+    expect(
+      (await LocalEntryCategoryRepository(other).getCategories('지출')).last.name,
+      '병원',
+    );
+    final restored = await LocalTransactionRepository(
+      other,
+    ).getMonthlyTransactions(now.year, now.month);
     expect(restored.single.fundSource, '투자');
   });
 
@@ -229,8 +339,12 @@ void main() {
       savingRatio: 20,
       investRatio: 10,
     );
-    await LocalTransactionRepository(v1).addTransaction(tx(type: '수입', amount: 1000000, category: '월급'));
+    await LocalTransactionRepository(
+      v1,
+    ).addTransaction(tx(type: '수입', amount: 1000000, category: '월급'));
     await v1.customStatement('DROP TABLE entry_categories');
+    await v1.customStatement('DROP TABLE asset_entries'); // v3 이후에 추가한 테이블도 없던 때로
+    await v1.customStatement('DROP TABLE assets');
     await v1.customStatement('ALTER TABLE transactions DROP COLUMN fund_source');
     await v1.customStatement('PRAGMA user_version = 1');
     await v1.close();
@@ -238,12 +352,24 @@ void main() {
     // 2) 새 앱(v2)이 같은 파일을 열면 onUpgrade 실행
     final v2 = AppDatabase(NativeDatabase(file));
     addTearDown(v2.close);
-    final list = await LocalTransactionRepository(v2).getMonthlyTransactions(now.year, now.month);
-    expect(list.length, 3); // 수입 + 자동 저축 + 자동 투자 그대로
-    expect((await LocalEntryCategoryRepository(v2).getCategories('지출')).length, 8); // 기본 지출 카테고리
+    final list = await LocalTransactionRepository(
+      v2,
+    ).getMonthlyTransactions(now.year, now.month);
+    expect(list.length, 1); // 수입 그대로
+    expect(
+      (await LocalEntryCategoryRepository(v2).getCategories('지출')).length,
+      8,
+    ); // 기본 지출 카테고리
 
     // 새 칸도 사용 가능
-    await LocalTransactionRepository(v2).addTransaction(tx(type: '지출', amount: 1000, fundSource: '저축'));
-    expect((await LocalTransactionRepository(v2).getMonthlyTransactions(now.year, now.month)).length, 4);
+    await LocalTransactionRepository(
+      v2,
+    ).addTransaction(tx(type: '지출', amount: 1000, fundSource: '저축'));
+    expect(
+      (await LocalTransactionRepository(
+        v2,
+      ).getMonthlyTransactions(now.year, now.month)).length,
+      2,
+    );
   });
 }

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:moa/utils/api_error.dart';
+import 'package:moa/utils/error_message.dart';
 import 'package:moa/constants/colors.dart';
 import 'package:moa/constants/styles.dart';
 import 'package:moa/models/budget_category_model.dart';
-import 'package:moa/data/app_repositories.dart'; // 모드(로컬/서버)에 맞는 저장소
+import 'package:moa/data/app_repositories.dart';
 import 'package:moa/data/repositories.dart';
 import 'package:moa/screens/budget/budget_form_screen.dart';
 
@@ -31,11 +31,11 @@ class _BudgetCategoryScreenState extends State<BudgetCategoryScreen> {
       if (!mounted) return;
       setState(() => categories = cats);
     } catch (e) {
-      // 서버 꺼짐 등: 목록은 이전 값 유지, 알림만
+      // 읽기 실패: 목록은 이전 값 유지, 알림만
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(apiErrorMessage(e, '카테고리를 불러오지 못했어요.'))));
+      ).showSnackBar(SnackBar(content: Text(errorMessage(e, '카테고리를 불러오지 못했어요.'))));
     } finally {
       if (mounted) setState(() => isLoading = false); // 실패해도 무한 로딩 방지
     }
@@ -123,22 +123,24 @@ class _BudgetCategoryScreenState extends State<BudgetCategoryScreen> {
                     );
                   }
                 } catch (e) {
-                  // 서버 검증 실패(이름 10자 초과, 홈 5개 초과 등): 다이얼로그는 열어 둔 채 메시지만
+                  // 규칙 위반(이름 10자 초과, 홈 5개 초과 등): 다이얼로그는 열어 둔 채 메시지만
                   if (!context.mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(apiErrorMessage(e, '저장에 실패했어요.'))),
-                  );
-                  await _loadCategories(); // 수정 모드에서 미리 바꾼 이름·홈 표시를 서버 값으로 되돌림
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text(errorMessage(e, '저장에 실패했어요.'))));
+                  await _loadCategories(); // 수정 모드에서 미리 바꾼 이름·홈 표시를 저장된 값으로 되돌림
                   return;
                 }
 
                 // 카테고리 추가하면 예산 비율 설정 폼으로 안내
+                if (!context.mounted) return;
                 if (!isEdit) {
-                  Navigator.pop(context);
+                  Navigator.pop(context); // 다이얼로그 닫기
                   await _loadCategories();
+                  // 다이얼로그는 닫혔으므로 이 화면(State)의 context로 이동
                   if (mounted) {
                     Navigator.push(
-                      context,
+                      this.context,
                       MaterialPageRoute(builder: (context) => BudgetFormScreen()),
                     ).then((_) => _loadCategories());
                   }
@@ -194,9 +196,6 @@ class _BudgetCategoryScreenState extends State<BudgetCategoryScreen> {
     }
   }
 
-  // 순서를 바꿀 수 있는지 (서버 모드는 false)
-  bool get canReorder => _budgetCategoryService.canReorder;
-
   // 끌어서 놓았을 때: 화면 순서를 먼저 바꾸고 저장. 실패하면 저장된 순서로 다시 불러옴
   Future<void> _onReorder(int oldIndex, int newIndex) async {
     // 아래로 옮기면 Flutter가 "빼기 전" 기준 위치를 주므로 하나 당김
@@ -215,7 +214,7 @@ class _BudgetCategoryScreenState extends State<BudgetCategoryScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(apiErrorMessage(e, '순서를 바꾸지 못했어요.'))));
+      ).showSnackBar(SnackBar(content: Text(errorMessage(e, '순서를 바꾸지 못했어요.'))));
       _loadCategories(); // 저장된 순서로 되돌림
     }
   }
@@ -248,7 +247,7 @@ class _BudgetCategoryScreenState extends State<BudgetCategoryScreen> {
             SizedBox(height: 10),
 
             // 카테고리 목록 (≡ 손잡이를 끌어서 순서 변경)
-            if (canReorder && !isLoading && categories.length > 1)
+            if (!isLoading && categories.length > 1)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
@@ -286,9 +285,7 @@ class _BudgetCategoryScreenState extends State<BudgetCategoryScreen> {
                                   if (!context.mounted) return;
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
-                                      content: Text(
-                                        apiErrorMessage(e, '홈 표시를 바꾸지 못했어요.'),
-                                      ),
+                                      content: Text(errorMessage(e, '홈 표시를 바꾸지 못했어요.')),
                                     ),
                                   );
                                 }
@@ -314,15 +311,14 @@ class _BudgetCategoryScreenState extends State<BudgetCategoryScreen> {
                                   onPressed: () => _deleteCategory(category),
                                   icon: Icon(Icons.delete_outline, color: primaryColor),
                                 ),
-                                // 끌기 손잡이: 잡고 위아래로 끌면 순서 변경 (서버 모드는 숨김)
-                                if (canReorder)
-                                  ReorderableDragStartListener(
-                                    index: index,
-                                    child: Padding(
-                                      padding: const EdgeInsets.only(left: 4),
-                                      child: Icon(Icons.drag_handle, color: Colors.grey),
-                                    ),
+                                // 끌기 손잡이: 잡고 위아래로 끌면 순서 변경
+                                ReorderableDragStartListener(
+                                  index: index,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(left: 4),
+                                    child: Icon(Icons.drag_handle, color: Colors.grey),
                                   ),
+                                ),
                               ],
                             ),
                           );

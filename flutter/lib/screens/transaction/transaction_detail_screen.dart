@@ -32,7 +32,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
     memo = widget.transaction.memo ?? '';
   }
 
-  // budgetCategory 이름: 서버 응답에 들어 있음 (삭제된 카테고리여도 원래 이름이 옴)
+  // budgetCategory 이름: 조회할 때 같이 옴 (삭제된 카테고리여도 원래 이름이 옴)
   // → 카테고리 목록을 따로 불러와 id로 찾을 필요가 없어짐
   String get budgetCategoryName => widget.transaction.budgetCategoryName ?? '';
 
@@ -107,13 +107,13 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
                   _buildDetailRow('유형', transactionType),
                   SizedBox(height: 12),
 
-                  // 자동 거래 표시 (수입을 입력하면 서버가 비율대로 만든 저축·투자)
+                  // 자동 거래 표시 (수입을 입력하면 비율대로 만들어진 저축·투자)
                   if (widget.transaction.isAuto) ...[
                     _buildDetailRow('구분', '수입에서 자동 생성'),
                     SizedBox(height: 12),
                   ],
 
-                  // 예산 출처 (수입이 아닐 때만): 예산 카테고리 이름, 또는 "저축에서"/"투자에서"(모아 둔 돈에서 꺼내 쓴 지출)
+                  // 예산 출처 (수입이 아닐 때만): 예산 카테고리 이름, "저축 봉투에서", "청년미래적금에서"(자산 출금)
                   if (widget.transaction.sourceLabel != null)
                     Column(
                       children: [
@@ -121,6 +121,13 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
                         SizedBox(height: 12),
                       ],
                     ),
+
+                  // 자산 탭에서 입금한 저축이면 넣은 자산
+                  if (widget.transaction.type == '저축' &&
+                      widget.transaction.assetName != null) ...[
+                    _buildDetailRow('넣은 곳', widget.transaction.assetName!),
+                    SizedBox(height: 12),
+                  ],
 
                   // 날짜
                   _buildDetailRow('날짜', date),

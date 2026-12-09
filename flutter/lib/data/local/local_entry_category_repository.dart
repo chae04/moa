@@ -13,9 +13,6 @@ class LocalEntryCategoryRepository implements EntryCategoryRepository {
   LocalEntryCategoryRepository(this._db);
 
   @override
-  bool get isEditable => true;
-
-  @override
   Future<List<EntryCategoryModel>> getCategories(String kind) async {
     final rows = await _active(kind);
     return rows

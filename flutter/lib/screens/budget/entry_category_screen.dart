@@ -1,14 +1,13 @@
 // [역할] 수입·지출 카테고리 관리 화면 (월급, 식비 등. 마이페이지 → 수입·지출 카테고리 관리)
 // - 탭: 지출 / 수입. 추가, 이름 변경, 삭제
 // - 거래는 카테고리 이름을 그대로 저장하므로, 이름을 바꾸거나 지워도 지난 거래와 통계의 이름은 그대로
-// - 로컬 모드 전용 (서버 모드는 고정 목록이라 마이페이지에서 메뉴를 숨김)
 
 import 'package:flutter/material.dart';
 import 'package:moa/constants/colors.dart';
 import 'package:moa/constants/styles.dart';
 import 'package:moa/data/app_repositories.dart';
 import 'package:moa/models/entry_category_model.dart';
-import 'package:moa/utils/api_error.dart';
+import 'package:moa/utils/error_message.dart';
 
 class EntryCategoryScreen extends StatefulWidget {
   const EntryCategoryScreen({super.key});
@@ -48,7 +47,7 @@ class _EntryCategoryScreenState extends State<EntryCategoryScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text(apiErrorMessage(e, fallback))));
+    ).showSnackBar(SnackBar(content: Text(errorMessage(e, fallback))));
   }
 
   // 이름 입력 다이얼로그 (추가·변경 공용). 취소하면 null

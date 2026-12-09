@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:moa/utils/api_error.dart';
+import 'package:moa/utils/error_message.dart';
 import 'package:moa/constants/colors.dart';
 import 'package:moa/models/home_model.dart';
 import 'package:moa/utils/format.dart';
 import 'package:moa/screens/transaction/transaction_type_screen.dart';
-import 'package:moa/data/app_repositories.dart'; // 모드(로컬/서버)에 맞는 저장소
+import 'package:moa/data/app_repositories.dart';
 import 'package:moa/data/repositories.dart';
 import 'package:moa/widgets/budget_card.dart';
 
@@ -29,13 +29,14 @@ class _HomeScreenState extends State<HomeScreen> {
   int totalSaving = 0; // 총 저축
   int totalInvest = 0; // 총 투자
 
-  final HomeRepository _homeService =
-      AppRepositories.home; // 홈 데이터는 저장소가 한 번에 계산해서 줌 (로컬/서버)
+  final HomeRepository _homeService = AppRepositories.home; // 홈 데이터는 저장소가 한 번에 계산해서 줌
   late DateTime _focusedDay; // 현재 선택된 날짜
   List<CategorySummary> budgetCategories = []; // 홈에 표시할 카테고리 (예산·사용액·잔액 포함)
+  EnvelopeSummary? savingEnvelope; // 저축 봉투 (수입 × 저축 비율)
+  EnvelopeSummary? investEnvelope; // 투자 봉투 (수입 × 투자 비율)
   int? dailyBudget; // 하루 추천 금액 = 오늘 아침 기준 잔액 ÷ 남은 일수 (지난달이거나 비율이 없으면 null)
-  int? todayBudget; // 오늘 추천 = 오늘 아침 기준 잔액 ÷ 남은 일수 (이번 달·로컬 모드에서만 값이 있음)
-  int? todaySpent; // 오늘 쓴 돈 (이번 달·로컬 모드에서만 값이 있음)
+  int? todayBudget; // 오늘 추천 = 오늘 아침 기준 잔액 ÷ 남은 일수 (이번 달에만 값이 있음)
+  int? todaySpent; // 오늘 쓴 돈 (이번 달에만 값이 있음)
   int? todayRemaining; // 오늘 남은 돈 = 하루 추천 금액 - 오늘 쓴 돈 (음수면 초과)
 
   @override
@@ -61,7 +62,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final m = month ?? _focusedDay.month;
 
     try {
-      // 합계·카테고리별 예산·날짜별 지출·일일 예산을 서버가 계산해서 한 번에 줌
+      // 합계·카테고리별 예산·일일 예산을 저장소가 계산해서 한 번에 줌
       final home = await _homeService.getHome(y, m);
 
       // 응답을 기다리는 동안 화면을 벗어났거나 다른 달로 넘겼으면 버림
@@ -73,19 +74,21 @@ class _HomeScreenState extends State<HomeScreen> {
         totalExpense = home.totalExpense;
         totalSaving = home.totalSaving;
         totalInvest = home.totalInvest;
-        // 삭제됐거나 홈 표시를 끈 카테고리는 바를 그리지 않음 (서버 목록에는 들어 있음)
+        // 삭제됐거나 홈 표시를 끈 카테고리는 봉투를 그리지 않음 (목록에는 들어 있음)
         budgetCategories = home.categories
             .where((c) => c.showOnHome && !c.deleted)
             .toList();
+        savingEnvelope = home.savingEnvelope;
+        investEnvelope = home.investEnvelope;
         dailyBudget = home.dailyBudget;
         todayBudget = home.todayBudget;
         todaySpent = home.todaySpent;
         todayRemaining = home.todayRemaining;
       });
     } catch (e) {
-      // 서버 꺼짐, 토큰 문제 등: 이전 화면 값은 그대로 두고 알림만
+      // 읽기 실패: 이전 화면 값은 그대로 두고 알림만
       if (!mounted) return;
-      final message = apiErrorMessage(e, '홈 정보를 불러오지 못했어요.');
+      final message = errorMessage(e, '홈 정보를 불러오지 못했어요.');
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
     }
   }
@@ -233,8 +236,30 @@ class _HomeScreenState extends State<HomeScreen> {
                         name: category.name,
                         remaining: category.remaining,
                         budget: category.budget,
+                        carryover: category.carryover,
+                        filled: category.filled,
                       ),
                   ],
+
+                  // 저축·투자 봉투: 자산 탭에서 입금하거나 저축·투자 거래를 넣으면 줄어듦
+                  // (예산이 없고 쓴 돈도 없으면 숨김)
+                  for (final (name, envelope) in [
+                    ('저축', savingEnvelope),
+                    ('투자', investEnvelope),
+                  ])
+                    if (envelope != null &&
+                        (envelope.budget > 0 ||
+                            envelope.used > 0 ||
+                            envelope.carryover != 0 ||
+                            envelope.filled != 0))
+                      BudgetCard(
+                        key: ValueKey(name),
+                        name: name,
+                        remaining: envelope.remaining,
+                        budget: envelope.budget,
+                        carryover: envelope.carryover,
+                        filled: envelope.filled,
+                      ),
                 ],
               ),
             ),
@@ -245,7 +270,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // 일일 예산 카드: 오늘 남은 돈 + 하루 추천 금액
-  // - 오늘 남은 돈: 오늘 추천 - 오늘 쓴 돈. 이번 달(로컬 모드)일 때만 보임, 넘게 쓰면 빨간색
+  // - 오늘 남은 돈: 오늘 추천 - 오늘 쓴 돈. 이번 달일 때만 보임, 넘게 쓰면 -금액(빨간색)
   // - 하루 추천 금액: 내일부터 남은 날에 하루씩 쓸 수 있는 금액. 오늘 넘게 쓰면 그만큼 줄어듦
   // - null(지난달이거나 비율 없음)이면 안내 문구 (0원은 "쓸 돈 없음"으로 오해할 수 있음)
   // - 누르면 오늘 거래 목록으로 이동
@@ -280,7 +305,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Text('오늘 남은 돈', style: TextStyle(fontSize: 13, color: Colors.grey[700])),
               SizedBox(height: 4),
               Text(
-                over ? '초과 ${formatWon(-todayRemaining!)}' : formatWon(todayRemaining!),
+                formatWon(todayRemaining!), // 넘게 쓰면 음수 그대로: -3,000원
                 style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.bold,

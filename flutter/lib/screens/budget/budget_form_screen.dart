@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:moa/utils/api_error.dart';
+import 'package:moa/utils/error_message.dart';
 import 'package:moa/constants/colors.dart';
 import 'package:moa/models/budget_category_model.dart';
 import 'package:moa/models/budget_model.dart';
-import 'package:moa/data/app_repositories.dart'; // 모드(로컬/서버)에 맞는 저장소
+import 'package:moa/data/app_repositories.dart';
 import 'package:moa/data/repositories.dart';
 import 'package:moa/constants/styles.dart';
 
@@ -32,7 +32,7 @@ class _BudgetScreenState extends State<BudgetFormScreen> {
 
   // 화면에 보이는 카테고리 (삭제 예정 카테고리 제외)
   List<BudgetCategoryModel> get visibleCategories => // get: 괄호 없이 필드처럼 쓰는 계산 속성
-      categories // 서버/DB에서 불러온 활성 카테고리 목록
+      categories // DB에서 불러온 활성 카테고리 목록
           .where((c) => c.id != widget.deleteCategoryId) // 삭제 예정 카테고리는 뺌
           .toList();
 
@@ -85,7 +85,7 @@ class _BudgetScreenState extends State<BudgetFormScreen> {
       });
     } catch (e) {
       if (!mounted) return;
-      final message = apiErrorMessage(e, '예산 비율을 불러오지 못했어요.');
+      final message = errorMessage(e, '예산 비율을 불러오지 못했어요.');
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
     } finally {
       if (mounted) setState(() => isLoading = false); // 성공/실패 모두 스피너 끄기
@@ -125,7 +125,7 @@ class _BudgetScreenState extends State<BudgetFormScreen> {
                           );
                         }).toList(),
                         // 카테고리 삭제 흐름에서는 이번 달로 고정 (onChanged가 null이면 드롭다운 비활성화)
-                        // 다음 달부터로 저장하면 이번 달 비율에 그 카테고리가 남아서 서버가 삭제를 400으로 막음
+                        // 다음 달부터로 저장하면 이번 달 비율에 그 카테고리가 남아서 삭제가 막힘
                         onChanged: widget.deleteCategoryId != null
                             ? null
                             : (String? newValue) {
@@ -320,7 +320,7 @@ class _BudgetScreenState extends State<BudgetFormScreen> {
                               return;
                             }
 
-                            // BudgetModel 생성 (서버 BudgetRatioRequest 모양)
+                            // 저장할 비율 묶음
                             final budget = BudgetModel(
                               applyFrom: selectedMonth, // 이 월부터 적용
                               savingRatio: savingRatio,
@@ -330,7 +330,7 @@ class _BudgetScreenState extends State<BudgetFormScreen> {
                                       .map(
                                         (c) => CategoryRatio(
                                           categoryId: c.id,
-                                          name: c.name, // toJson에서는 빠짐
+                                          name: c.name,
                                           ratio: budgetRatios[c.id] ?? 0,
                                         ),
                                       )
@@ -338,10 +338,10 @@ class _BudgetScreenState extends State<BudgetFormScreen> {
                             );
 
                             try {
-                              // 비율 저장 (합계 100, 지난 달 여부는 서버가 다시 검증)
+                              // 비율 저장 (합계 100, 지난 달 여부는 저장소가 다시 검증)
                               await _budgetService.saveRatios(budget);
 
-                              // 비율을 먼저 저장해야 삭제 가능: 이번 달 비율에 남아 있으면 서버가 삭제를 막음
+                              // 비율을 먼저 저장해야 삭제 가능: 이번 달 비율에 남아 있으면 삭제가 막힘
                               if (widget.deleteCategoryId != null) {
                                 await _budgetCategoryService.deleteCategory(
                                   widget.deleteCategoryId!,
@@ -349,8 +349,8 @@ class _BudgetScreenState extends State<BudgetFormScreen> {
                               }
 
                               // showOnHome, includeInDaily 업데이트
-                              // - visibleCategories: 방금 삭제한 카테고리는 서버에서 404가 나므로 제외
-                              // - 정렬: 홈 표시를 끄는 카테고리를 먼저 보내야 서버의 "홈 최대 5개" 검사에 걸리지 않음
+                              // - visibleCategories: 방금 삭제한 카테고리는 찾을 수 없으므로 제외
+                              // - 정렬: 홈 표시를 끄는 카테고리를 먼저 보내야 "홈 최대 5개" 검사에 걸리지 않음
                               final toUpdate = [...visibleCategories]
                                 ..sort(
                                   (a, b) => ((showOnHome[a.id] ?? false) ? 1 : 0)
@@ -362,9 +362,9 @@ class _BudgetScreenState extends State<BudgetFormScreen> {
                                 await _budgetCategoryService.updateCategory(c);
                               }
                             } catch (e) {
-                              // 서버 검증 실패(400), 서버 꺼짐 등 → 화면을 닫지 않고 메시지만
+                              // 규칙 위반 등 → 화면을 닫지 않고 메시지만
                               if (!context.mounted) return; // 아래에서 쓰는 context가 살아 있는지 검사
-                              final message = apiErrorMessage(e, '저장에 실패했어요.');
+                              final message = errorMessage(e, '저장에 실패했어요.');
                               ScaffoldMessenger.of(
                                 context,
                               ).showSnackBar(SnackBar(content: Text(message)));

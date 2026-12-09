@@ -1,4 +1,5 @@
-// [역할] 한 달 달력 (날짜마다 그날 지출 합계 표시). 예전 홈 화면의 캘린더를 거래 목록에서 쓰려고 옮긴 것
+// [역할] 한 달 달력 (날짜 밑에 그날 지출 합계 표시). 예전 홈 화면의 캘린더를 거래 목록에서 쓰려고 옮긴 것
+// - 지출 금액은 칸 폭에 맞게 글자가 줄어듦 (큰 금액도 잘리지 않게)
 // - 오늘은 진한 동그라미, 선택한 날은 연한 동그라미
 // - 날짜를 누르면 onDaySelected, 달을 넘기면 onPageChanged
 
@@ -29,7 +30,7 @@ class MonthCalendar extends StatelessWidget {
       calendarFormat: CalendarFormat.month,
       headerVisible: false,
       locale: 'ko_KR',
-      rowHeight: 48,
+      rowHeight: 54, // 날짜 + 지출 금액 두 줄이 들어가게
       daysOfWeekHeight: 25,
       firstDay: DateTime.utc(2026, 1, 1),
       lastDay: DateTime(DateTime.now().year + 2, 12, 31),
@@ -80,33 +81,27 @@ class MonthCalendar extends StatelessWidget {
         todayBuilder: (context, day, focusedDay) {
           final key = DateTime(day.year, day.month, day.day);
           final amount = dailyExpense[key];
-          return Container(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                SizedBox(height: 4),
-                Container(
-                  width: 24,
-                  height: 24,
-                  decoration: BoxDecoration(color: primaryColor, shape: BoxShape.circle),
-                  child: Center(
-                    child: Text(
-                      '${day.day}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
+          return Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              SizedBox(height: 4),
+              Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(color: primaryColor, shape: BoxShape.circle),
+                child: Center(
+                  child: Text(
+                    '${day.day}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
-                if (amount != null)
-                  Text(
-                    '-${formatNumber(amount)}',
-                    style: TextStyle(fontSize: 9, color: Colors.red),
-                  ),
-              ],
-            ),
+              ),
+              if (amount != null) _ExpenseText(amount),
+            ],
           );
         },
 
@@ -114,57 +109,66 @@ class MonthCalendar extends StatelessWidget {
         selectedBuilder: (context, day, focusedDay) {
           final key = DateTime(day.year, day.month, day.day);
           final amount = dailyExpense[key];
-          return Container(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                SizedBox(height: 4),
-                Container(
-                  width: 24,
-                  height: 24,
-                  decoration: BoxDecoration(
-                    color: primaryColor.withValues(alpha: 0.45),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Center(
-                    child: Text(
-                      '${day.day}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
+          return Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              SizedBox(height: 4),
+              Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: primaryColor.withValues(alpha: 0.45),
+                  shape: BoxShape.circle,
+                ),
+                child: Center(
+                  child: Text(
+                    '${day.day}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
-                if (amount != null)
-                  Text(
-                    '-${formatNumber(amount)}',
-                    style: TextStyle(fontSize: 9, color: Colors.red),
-                  ),
-              ],
-            ),
+              ),
+              if (amount != null) _ExpenseText(amount),
+            ],
           );
         },
 
         defaultBuilder: (context, day, focusedDay) {
           final key = DateTime(day.year, day.month, day.day);
           final amount = dailyExpense[key];
-          return Container(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                SizedBox(height: 6),
-                Text('${day.day}', style: TextStyle(fontSize: 12)),
-                if (amount != null)
-                  Text(
-                    '-${formatNumber(amount)}',
-                    style: TextStyle(fontSize: 9, color: Colors.red),
-                  ),
-              ],
-            ),
+          return Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              SizedBox(height: 6),
+              Text('${day.day}', style: TextStyle(fontSize: 12)),
+              if (amount != null) _ExpenseText(amount),
+            ],
           );
         },
+      ),
+    );
+  }
+}
+
+// 날짜 밑 지출 금액: "-12,000" (빨강). 칸보다 길면 글자를 줄여서 한 줄에 맞춤
+class _ExpenseText extends StatelessWidget {
+  final int amount;
+  const _ExpenseText(this.amount);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 2, left: 2, right: 2),
+      child: FittedBox(
+        fit: BoxFit.scaleDown, // 넘칠 때만 줄임 (짧으면 그대로)
+        child: Text(
+          '-${formatNumber(amount)}',
+          maxLines: 1,
+          style: TextStyle(fontSize: 11, color: Colors.red, fontWeight: FontWeight.w500),
+        ),
       ),
     );
   }

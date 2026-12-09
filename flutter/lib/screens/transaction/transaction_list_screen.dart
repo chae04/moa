@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:moa/utils/api_error.dart';
+import 'package:moa/utils/error_message.dart';
 import 'package:moa/models/transaction_model.dart';
 import 'package:moa/screens/transaction/transaction_form_screen.dart';
 import 'package:moa/screens/transaction/transaction_type_screen.dart';
-import 'package:moa/data/app_repositories.dart'; // 모드(로컬/서버)에 맞는 저장소
+import 'package:moa/data/app_repositories.dart';
 import 'package:moa/data/repositories.dart';
 import 'package:moa/screens/transaction/transaction_detail_screen.dart';
 import 'package:moa/constants/colors.dart';
@@ -35,10 +35,6 @@ class _TransactionListScreenState extends State<TransactionListScreen> {
   int selectedYear = DateTime.now().year;
   int selectedMonth = DateTime.now().month;
   late DateTime _selectedDate;
-
-  // [2026년부터 현재+2까지의 개수]만큼 2026년부터 표시함. 즉, 2026년부터 내후년까지 표시.
-  List<int> yearList = List.generate(DateTime.now().year - 2026 + 3, (i) => 2026 + i);
-  List<int> monthList = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
   // 앞뒤 3일 날짜 리스트 생성
   List<DateTime> get _dateSlider => List.generate(7, (i) {
@@ -73,12 +69,12 @@ class _TransactionListScreenState extends State<TransactionListScreen> {
         selectedMonth,
       );
     } catch (e) {
-      // 서버 꺼짐 등: 목록은 이전 값 유지, 로딩만 끄고 알림
+      // 읽기 실패: 목록은 이전 값 유지, 로딩만 끄고 알림
       if (!mounted) return;
       setState(() => isLoading = false);
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(apiErrorMessage(e, '거래 목록을 불러오지 못했어요.'))));
+      ).showSnackBar(SnackBar(content: Text(errorMessage(e, '거래 목록을 불러오지 못했어요.'))));
       return;
     }
 
@@ -345,8 +341,8 @@ class _TransactionListScreenState extends State<TransactionListScreen> {
                                       SizedBox(height: 16),
                                       Divider(color: Colors.grey[200]),
 
-                                      // 수정 버튼 (자동 거래는 서버가 수정을 막으므로 숨김)
-                                      if (!transaction.isAuto)
+                                      // 수정 버튼 (자동 거래·자산 입출금 거래는 여기서 수정할 수 없으므로 숨김)
+                                      if (!transaction.isLocked)
                                         ListTile(
                                           leading: Container(
                                             padding: EdgeInsets.all(8),
@@ -404,7 +400,7 @@ class _TransactionListScreenState extends State<TransactionListScreen> {
 
                                               title: Text('거래 삭제'),
                                               content: Text(
-                                                // 수입을 지우면 서버가 자동 저축·투자도 같이 지움 → 미리 알림
+                                                // 수입을 지우면 자동 저축·투자도 같이 지워짐 → 미리 알림
                                                 transaction.type == '수입'
                                                     ? '${transaction.title} 삭제할까요?\n이 수입으로 만들어진 자동 저축·투자도 함께 삭제됩니다.'
                                                     : '${transaction.title} 삭제할까요?',
@@ -433,9 +429,9 @@ class _TransactionListScreenState extends State<TransactionListScreen> {
                                                 transaction.id,
                                               );
                                             } catch (e) {
-                                              // 이미 지워진 거래(404), 서버 꺼짐 등
+                                              // 이미 지워진 거래 등
                                               if (!mounted) return;
-                                              final message = apiErrorMessage(
+                                              final message = errorMessage(
                                                 e,
                                                 '삭제에 실패했어요.',
                                               );
@@ -445,7 +441,7 @@ class _TransactionListScreenState extends State<TransactionListScreen> {
                                                 SnackBar(content: Text(message)),
                                               );
                                             }
-                                            _loadTransactions(); // 실패해도 서버 기준으로 목록 새로고침
+                                            _loadTransactions(); // 실패해도 저장된 기준으로 목록 새로고침
                                           }
                                         },
                                       ),
@@ -472,7 +468,7 @@ class _TransactionListScreenState extends State<TransactionListScreen> {
                                           ),
                                           SizedBox(width: 10),
                                           Text(
-                                            // 저축·투자에서 꺼내 쓴 지출이면 출처도 같이 표시 (예: 식비 · 저축에서)
+                                            // 봉투·자산에서 가져왔으면 출처도 같이 (예: 식비 · 저축 봉투에서)
                                             transaction.fundSource != null
                                                 ? '${transaction.category} · ${transaction.sourceLabel}'
                                                 : transaction.category,
@@ -481,7 +477,7 @@ class _TransactionListScreenState extends State<TransactionListScreen> {
                                               fontSize: 12,
                                             ),
                                           ),
-                                          // 수입 입력 시 서버가 만든 자동 저축·투자 표시
+                                          // 수입 입력 시 만들어진 자동 저축·투자 표시
                                           if (transaction.isAuto) ...[
                                             SizedBox(width: 6),
                                             Container(

@@ -1,9 +1,12 @@
-// [역할] 거래의 로컬 구현 (서버 TransactionService를 Dart로 옮김)
-// - 수입을 저장하면 그 달 비율대로 저축·투자 자동 거래를 만든다 (sourceTransactionId로 연결)
-// - 수입을 지우면 자동 거래도 같이 지워진다 (DB 외래키 ON DELETE CASCADE)
-// - 수정 규칙: 자동 거래 수정 불가, 유형 변경 불가, 수입 금액 변경 불가, 수입 날짜를 바꾸면 자동 거래도 같은 날짜로
-// - 저축·투자의 category는 유형 이름으로 고정, 예산 출처는 지출·저축·투자에서 필수, 수입은 없음
-// - (로컬 전용) 지출은 예산 카테고리 대신 저축·투자를 출처로 고를 수 있음 = 모아 둔 돈에서 꺼내 쓰기
+// [역할] 거래의 로컬 구현 (서버 TransactionService를 Dart로 옮긴 뒤 봉투 방식으로 바꿈)
+// - 저축·투자는 "봉투": 수입 × 비율만큼 예산이 생기고, 저축·투자 거래나 꺼내 쓴 지출이 봉투에서 빠진다
+//   (2026-12-09부터 수입을 넣어도 자동 저축·투자 거래를 만들지 않음. 이전에 만들어진 자동 거래는 그대로 두고
+//    수입을 지우면 같이 지워짐 = DB 외래키 ON DELETE CASCADE)
+// - 출처(돈을 어디서 가져왔나): 예산 카테고리(budgetCategoryId) 또는 fundSource
+//   - fundSource '저축'/'투자' = 그 봉투에서. 지출·저축은 저축 봉투, 지출·투자는 투자 봉투만 가능
+//   - fundSource '자산' = 자산 탭에서 자산을 출금해 쓴 지출 (LocalAssetRepository만 만듦)
+// - 수정 규칙: 자동 거래·자산 입출금 거래 수정 불가, 유형 변경 불가, 수입 금액 변경 불가
+// - 저축·투자의 category는 유형 이름으로 고정, 수입은 출처 없음
 
 import 'package:drift/drift.dart';
 import 'package:moa/data/app_exception.dart';
@@ -16,6 +19,7 @@ class LocalTransactionRepository implements TransactionRepository {
   static const expense = '지출';
   static const saving = '저축';
   static const invest = '투자';
+  static const asset = '자산'; // fundSource: 자산에서 출금해 쓴 지출
   static const _types = {income, expense, saving, invest};
 
   final AppDatabase _db;
@@ -28,12 +32,18 @@ class LocalTransactionRepository implements TransactionRepository {
     final end = DateTime(year, month + 1, 1); // 다음 달 1일 (13월이면 Dart가 다음 해 1월로 처리)
 
     // 출처 카테고리 이름도 같이 (삭제된 카테고리여도 이름이 나오게 LEFT JOIN, 서버 LEFT JOIN FETCH와 같음)
+    // 자산 입출금 거래면 자산 이름도 같이 (내역 → 자산)
     final query =
         _db.select(_db.transactions).join([
             leftOuterJoin(
               _db.budgetCategories,
               _db.budgetCategories.id.equalsExp(_db.transactions.budgetCategoryId),
             ),
+            leftOuterJoin(
+              _db.assetEntries,
+              _db.assetEntries.transactionId.equalsExp(_db.transactions.id),
+            ),
+            leftOuterJoin(_db.assets, _db.assets.id.equalsExp(_db.assetEntries.assetId)),
           ])
           ..where(
             _db.transactions.date.isBiggerOrEqualValue(start) &
@@ -48,6 +58,7 @@ class LocalTransactionRepository implements TransactionRepository {
     return rows.map((row) {
       final t = row.readTable(_db.transactions);
       final category = row.readTableOrNull(_db.budgetCategories);
+      final linkedAsset = row.readTableOrNull(_db.assets);
       return TransactionModel(
         id: t.id,
         title: t.title,
@@ -60,6 +71,8 @@ class LocalTransactionRepository implements TransactionRepository {
         memo: t.memo,
         sourceTransactionId: t.sourceTransactionId,
         fundSource: t.fundSource,
+        assetName: linkedAsset?.name,
+        assetKind: linkedAsset?.kind,
       );
     }).toList();
   }
@@ -69,26 +82,20 @@ class LocalTransactionRepository implements TransactionRepository {
     _validateBasic(transaction);
     final fields = await _applyTypeRules(transaction, current: null);
 
-    // 수입 + 자동 거래를 하나로 묶음: 자동 거래 생성이 실패하면 수입도 저장 안 됨 (서버 @Transactional)
-    await _db.transaction(() async {
-      final id = await _db
-          .into(_db.transactions)
-          .insert(
-            TransactionsCompanion.insert(
-              title: transaction.title.trim(),
-              amount: transaction.amount,
-              type: transaction.type,
-              category: fields.category,
-              budgetCategoryId: Value(fields.budgetCategoryId),
-              fundSource: Value(fields.fundSource),
-              date: dateOnly(transaction.date),
-              memo: Value(transaction.memo),
-            ),
-          );
-      if (transaction.type == income) {
-        await _createAutoTransactions(id, transaction.amount, dateOnly(transaction.date));
-      }
-    });
+    await _db
+        .into(_db.transactions)
+        .insert(
+          TransactionsCompanion.insert(
+            title: transaction.title.trim(),
+            amount: transaction.amount,
+            type: transaction.type,
+            category: fields.category,
+            budgetCategoryId: Value(fields.budgetCategoryId),
+            fundSource: Value(fields.fundSource),
+            date: dateOnly(transaction.date),
+            memo: Value(transaction.memo),
+          ),
+        );
   }
 
   @override
@@ -97,6 +104,9 @@ class LocalTransactionRepository implements TransactionRepository {
 
     if (current.sourceTransactionId != null) {
       throw const AppException('자동 생성된 거래는 수정할 수 없습니다.');
+    }
+    if (await _isAssetLinked(current.id)) {
+      throw const AppException('자산 입출금 거래는 자산 탭의 입출금 내역에서 수정해주세요.');
     }
     if (current.type != transaction.type) {
       throw const AppException('기존 거래 유형 변경은 불가합니다.');
@@ -121,7 +131,7 @@ class LocalTransactionRepository implements TransactionRepository {
           updatedAt: Value(DateTime.now()),
         ),
       );
-      // 수입 날짜가 바뀌면 자동 거래도 같은 날짜로 이동
+      // 수입 날짜가 바뀌면 (예전에 만들어진) 자동 거래도 같은 날짜로 이동
       if (current.type == income) {
         await (_db.update(_db.transactions)
               ..where((t) => t.sourceTransactionId.equals(current.id)))
@@ -133,7 +143,7 @@ class LocalTransactionRepository implements TransactionRepository {
   @override
   Future<void> deleteTransaction(int id) async {
     await _find(id);
-    // 수입이면 자동 거래는 DB가 같이 지움 (source_transaction_id ON DELETE CASCADE)
+    // 수입이면 예전 자동 거래, 자산 입출금 거래면 그 내역을 DB가 같이 지움 (ON DELETE CASCADE)
     await (_db.delete(_db.transactions)..where((t) => t.id.equals(id))).go();
   }
 
@@ -175,14 +185,23 @@ class LocalTransactionRepository implements TransactionRepository {
       return (category: category, budgetCategoryId: null, fundSource: null); // 수입은 출처 없음
     }
 
-    // 모아 둔 돈(저축·투자)에서 꺼내 쓴 지출: 예산 카테고리 대신 fundSource
+    // 봉투에서 가져온 돈: 예산 카테고리 대신 fundSource
     final fundSource = t.fundSource;
     if (fundSource != null) {
-      if (t.type != expense) {
-        throw const AppException('저축·투자에서 꺼내 쓰기는 지출에서만 선택할 수 있어요.');
+      if (fundSource == asset) {
+        // 수정하며 출처를 그대로 둔 경우만 통과 (자산 출금 지출은 자산 탭에서만 만듦)
+        if (current?.fundSource == asset) {
+          return (category: category, budgetCategoryId: null, fundSource: asset);
+        }
+        throw const AppException('자산에서 꺼내 쓰기는 자산 탭에서 출금해주세요.');
       }
       if (fundSource != saving && fundSource != invest) {
         throw const AppException('출처는 저축 또는 투자여야 합니다.');
+      }
+      // 저축 거래는 저축 봉투에서만, 투자 거래는 투자 봉투에서만 (지출은 둘 다 가능)
+      if (t.type != expense && t.type != fundSource) {
+        final subject = t.type == saving ? '저축은' : '투자는';
+        throw AppException('$subject ${t.type} 봉투나 예산 카테고리에서만 가져올 수 있어요.');
       }
       return (category: category, budgetCategoryId: null, fundSource: fundSource);
     }
@@ -210,40 +229,13 @@ class LocalTransactionRepository implements TransactionRepository {
     return row;
   }
 
-  // 수입의 그 달 비율대로 저축·투자 자동 거래 생성 (비율을 저장한 적이 없으면 만들지 않음)
-  Future<void> _createAutoTransactions(int incomeId, int amount, DateTime date) async {
-    final applyFrom = await _db.latestApplyFrom(monthOf(date));
-    if (applyFrom == null) return;
-
-    final set = await (_db.select(
-      _db.ratioSets,
-    )..where((s) => s.applyFrom.equals(applyFrom))).getSingle();
-    await _createAuto(incomeId, amount, date, saving, set.savingRatio);
-    await _createAuto(incomeId, amount, date, invest, set.investRatio);
-  }
-
-  Future<void> _createAuto(
-    int incomeId,
-    int incomeAmount,
-    DateTime date,
-    String type,
-    int ratio,
-  ) async {
-    final amount = (incomeAmount * ratio / 100).round(); // 반올림 (서버 Math.round와 같음)
-    if (amount <= 0) return; // 비율이 0이거나 반올림하면 0원
-
-    await _db
-        .into(_db.transactions)
-        .insert(
-          TransactionsCompanion.insert(
-            title: '자동 $type',
-            amount: amount,
-            type: type,
-            category: type,
-            date: date,
-            memo: Value('수입의 $ratio% 자동 $type'),
-            sourceTransactionId: Value(incomeId),
-          ),
-        );
+  // 자산 탭의 자산 입출금으로 만든 거래인지
+  Future<bool> _isAssetLinked(int transactionId) async {
+    final found =
+        await (_db.select(_db.assetEntries)
+              ..where((e) => e.transactionId.equals(transactionId))
+              ..limit(1))
+            .get();
+    return found.isNotEmpty;
   }
 }

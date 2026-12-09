@@ -20,7 +20,9 @@ void main() {
 
   test('카테고리: 기본값이 들어가고, 이름 10자 초과는 거절', () async {
     final id = await addCategory('생활비');
-    final row = await (db.select(db.budgetCategories)..where((c) => c.id.equals(id))).getSingle();
+    final row = await (db.select(
+      db.budgetCategories,
+    )..where((c) => c.id.equals(id))).getSingle();
 
     expect(row.showOnHome, true); // withDefault(true)
     expect(row.includeInDaily, false);
@@ -32,18 +34,28 @@ void main() {
 
   test('비율: 묶음을 지우면 항목도 같이 지워지고(cascade), 같은 카테고리 중복은 거절', () async {
     final cat = await addCategory('생활비');
-    await db.into(db.ratioSets).insert(
-      RatioSetsCompanion.insert(applyFrom: '2026-11', savingRatio: 20, investRatio: 10),
-    );
-    await db.into(db.ratioItems).insert(
-      RatioItemsCompanion.insert(applyFrom: '2026-11', categoryId: cat, ratio: 70),
-    );
+    await db
+        .into(db.ratioSets)
+        .insert(
+          RatioSetsCompanion.insert(
+            applyFrom: '2026-11',
+            savingRatio: 20,
+            investRatio: 10,
+          ),
+        );
+    await db
+        .into(db.ratioItems)
+        .insert(
+          RatioItemsCompanion.insert(applyFrom: '2026-11', categoryId: cat, ratio: 70),
+        );
 
     // PK(applyFrom, categoryId) 중복 → 실패
     expect(
-      () => db.into(db.ratioItems).insert(
-        RatioItemsCompanion.insert(applyFrom: '2026-11', categoryId: cat, ratio: 10),
-      ),
+      () => db
+          .into(db.ratioItems)
+          .insert(
+            RatioItemsCompanion.insert(applyFrom: '2026-11', categoryId: cat, ratio: 10),
+          ),
       throwsA(isA<SqliteException>()),
     );
 
@@ -55,30 +67,42 @@ void main() {
     final cat = await addCategory('생활비');
     final day = DateTime(2026, 11, 16);
 
-    final incomeId = await db.into(db.transactions).insert(
-      TransactionsCompanion.insert(title: '월급', amount: 2000000, type: '수입', category: '월급', date: day),
-    );
-    await db.into(db.transactions).insert(
-      TransactionsCompanion.insert(
-        title: '자동 저축',
-        amount: 400000,
-        type: '저축',
-        category: '저축',
-        date: day,
-        sourceTransactionId: Value(incomeId), // 원본 수입 연결
-      ),
-    );
+    final incomeId = await db
+        .into(db.transactions)
+        .insert(
+          TransactionsCompanion.insert(
+            title: '월급',
+            amount: 2000000,
+            type: '수입',
+            category: '월급',
+            date: day,
+          ),
+        );
+    await db
+        .into(db.transactions)
+        .insert(
+          TransactionsCompanion.insert(
+            title: '자동 저축',
+            amount: 400000,
+            type: '저축',
+            category: '저축',
+            date: day,
+            sourceTransactionId: Value(incomeId), // 원본 수입 연결
+          ),
+        );
     // 직접 입력한 지출 (자동 거래 아님) → 수입을 지워도 남아야 함
-    await db.into(db.transactions).insert(
-      TransactionsCompanion.insert(
-        title: '점심',
-        amount: 9000,
-        type: '지출',
-        category: '식비',
-        date: day,
-        budgetCategoryId: Value(cat),
-      ),
-    );
+    await db
+        .into(db.transactions)
+        .insert(
+          TransactionsCompanion.insert(
+            title: '점심',
+            amount: 9000,
+            type: '지출',
+            category: '식비',
+            date: day,
+            budgetCategoryId: Value(cat),
+          ),
+        );
 
     await (db.delete(db.transactions)..where((t) => t.id.equals(incomeId))).go();
 
@@ -88,16 +112,18 @@ void main() {
 
   test('외래키: 없는 카테고리를 예산 출처로 넣으면 거절 (PRAGMA foreign_keys = ON)', () async {
     expect(
-      () => db.into(db.transactions).insert(
-        TransactionsCompanion.insert(
-          title: '점심',
-          amount: 9000,
-          type: '지출',
-          category: '식비',
-          date: DateTime(2026, 11, 16),
-          budgetCategoryId: const Value(999), // 없는 id
-        ),
-      ),
+      () => db
+          .into(db.transactions)
+          .insert(
+            TransactionsCompanion.insert(
+              title: '점심',
+              amount: 9000,
+              type: '지출',
+              category: '식비',
+              date: DateTime(2026, 11, 16),
+              budgetCategoryId: const Value(999), // 없는 id
+            ),
+          ),
       throwsA(isA<SqliteException>()),
     );
   });

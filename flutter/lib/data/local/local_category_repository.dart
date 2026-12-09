@@ -96,13 +96,11 @@ class LocalCategoryRepository implements CategoryRepository {
   }
 
   @override
-  bool get canReorder => true;
-
-  @override
   Future<void> reorderCategories(List<int> orderedIds) async {
     // 지금 활성 카테고리와 정확히 같은 id들인지 (빠지거나 중복되거나 삭제된 것이 섞이면 거절)
     final activeIds = (await getCategories()).map((c) => c.id).toSet();
-    if (orderedIds.length != activeIds.length || !orderedIds.toSet().containsAll(activeIds)) {
+    if (orderedIds.length != activeIds.length ||
+        !orderedIds.toSet().containsAll(activeIds)) {
       throw const AppException('카테고리 목록이 바뀌었어요. 화면을 새로고침한 뒤 다시 시도해주세요.');
     }
     // 하나의 트랜잭션: 중간에 실패하면 원래 순서 그대로

@@ -14,3 +14,11 @@ String formatWon(int n) => '${formatNumber(n)}원';
 
 // 부호를 붙인 금액: +1,000원 / -1,000원 / 0원
 String formatSignedWon(int n) => n > 0 ? '+${formatWon(n)}' : formatWon(n);
+
+// 2026-11-05 → "2026.11.05"
+String formatDate(DateTime d) =>
+    '${d.year}.${d.month.toString().padLeft(2, '0')}.${d.day.toString().padLeft(2, '0')}';
+
+// 금리: 3.0 → "3", 3.5 → "3.5", 3.25 → "3.25" (불필요한 소수점 0을 뺌)
+String formatRate(double rate) =>
+    rate.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');

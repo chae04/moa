@@ -1982,6 +1982,1271 @@ class EntryCategoriesCompanion extends UpdateCompanion<EntryCategoryRow> {
   }
 }
 
+class $AssetsTable extends Assets with TableInfo<$AssetsTable, AssetRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AssetsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 20,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _openedAtMeta = const VerificationMeta('openedAt');
+  @override
+  late final GeneratedColumn<DateTime> openedAt = GeneratedColumn<DateTime>(
+    'opened_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _maturityAtMeta = const VerificationMeta('maturityAt');
+  @override
+  late final GeneratedColumn<DateTime> maturityAt = GeneratedColumn<DateTime>(
+    'maturity_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _interestRateMeta = const VerificationMeta(
+    'interestRate',
+  );
+  @override
+  late final GeneratedColumn<double> interestRate = GeneratedColumn<double>(
+    'interest_rate',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _memoMeta = const VerificationMeta('memo');
+  @override
+  late final GeneratedColumn<String> memo = GeneratedColumn<String>(
+    'memo',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('예금'),
+  );
+  static const VerificationMeta _interestTypeMeta = const VerificationMeta(
+    'interestType',
+  );
+  @override
+  late final GeneratedColumn<String> interestType = GeneratedColumn<String>(
+    'interest_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('단리'),
+  );
+  static const VerificationMeta _taxTypeMeta = const VerificationMeta('taxType');
+  @override
+  late final GeneratedColumn<String> taxType = GeneratedColumn<String>(
+    'tax_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('일반과세'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    openedAt,
+    maturityAt,
+    interestRate,
+    memo,
+    createdAt,
+    updatedAt,
+    kind,
+    interestType,
+    taxType,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'assets';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AssetRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('opened_at')) {
+      context.handle(
+        _openedAtMeta,
+        openedAt.isAcceptableOrUnknown(data['opened_at']!, _openedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_openedAtMeta);
+    }
+    if (data.containsKey('maturity_at')) {
+      context.handle(
+        _maturityAtMeta,
+        maturityAt.isAcceptableOrUnknown(data['maturity_at']!, _maturityAtMeta),
+      );
+    }
+    if (data.containsKey('interest_rate')) {
+      context.handle(
+        _interestRateMeta,
+        interestRate.isAcceptableOrUnknown(data['interest_rate']!, _interestRateMeta),
+      );
+    }
+    if (data.containsKey('memo')) {
+      context.handle(_memoMeta, memo.isAcceptableOrUnknown(data['memo']!, _memoMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('kind')) {
+      context.handle(_kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
+    }
+    if (data.containsKey('interest_type')) {
+      context.handle(
+        _interestTypeMeta,
+        interestType.isAcceptableOrUnknown(data['interest_type']!, _interestTypeMeta),
+      );
+    }
+    if (data.containsKey('tax_type')) {
+      context.handle(
+        _taxTypeMeta,
+        taxType.isAcceptableOrUnknown(data['tax_type']!, _taxTypeMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AssetRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AssetRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      openedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}opened_at'],
+      )!,
+      maturityAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}maturity_at'],
+      ),
+      interestRate: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}interest_rate'],
+      ),
+      memo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}memo'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      interestType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}interest_type'],
+      )!,
+      taxType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tax_type'],
+      )!,
+    );
+  }
+
+  @override
+  $AssetsTable createAlias(String alias) {
+    return $AssetsTable(attachedDatabase, alias);
+  }
+}
+
+class AssetRow extends DataClass implements Insertable<AssetRow> {
+  final int id;
+  final String name;
+  final DateTime openedAt;
+  final DateTime? maturityAt;
+  final double? interestRate;
+  final String? memo;
+  final DateTime createdAt;
+  final DateTime? updatedAt;
+  final String kind;
+  final String interestType;
+  final String taxType;
+  const AssetRow({
+    required this.id,
+    required this.name,
+    required this.openedAt,
+    this.maturityAt,
+    this.interestRate,
+    this.memo,
+    required this.createdAt,
+    this.updatedAt,
+    required this.kind,
+    required this.interestType,
+    required this.taxType,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['opened_at'] = Variable<DateTime>(openedAt);
+    if (!nullToAbsent || maturityAt != null) {
+      map['maturity_at'] = Variable<DateTime>(maturityAt);
+    }
+    if (!nullToAbsent || interestRate != null) {
+      map['interest_rate'] = Variable<double>(interestRate);
+    }
+    if (!nullToAbsent || memo != null) {
+      map['memo'] = Variable<String>(memo);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    map['kind'] = Variable<String>(kind);
+    map['interest_type'] = Variable<String>(interestType);
+    map['tax_type'] = Variable<String>(taxType);
+    return map;
+  }
+
+  AssetsCompanion toCompanion(bool nullToAbsent) {
+    return AssetsCompanion(
+      id: Value(id),
+      name: Value(name),
+      openedAt: Value(openedAt),
+      maturityAt: maturityAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(maturityAt),
+      interestRate: interestRate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(interestRate),
+      memo: memo == null && nullToAbsent ? const Value.absent() : Value(memo),
+      createdAt: Value(createdAt),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      kind: Value(kind),
+      interestType: Value(interestType),
+      taxType: Value(taxType),
+    );
+  }
+
+  factory AssetRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AssetRow(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      openedAt: serializer.fromJson<DateTime>(json['openedAt']),
+      maturityAt: serializer.fromJson<DateTime?>(json['maturityAt']),
+      interestRate: serializer.fromJson<double?>(json['interestRate']),
+      memo: serializer.fromJson<String?>(json['memo']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      kind: serializer.fromJson<String>(json['kind']),
+      interestType: serializer.fromJson<String>(json['interestType']),
+      taxType: serializer.fromJson<String>(json['taxType']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'openedAt': serializer.toJson<DateTime>(openedAt),
+      'maturityAt': serializer.toJson<DateTime?>(maturityAt),
+      'interestRate': serializer.toJson<double?>(interestRate),
+      'memo': serializer.toJson<String?>(memo),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'kind': serializer.toJson<String>(kind),
+      'interestType': serializer.toJson<String>(interestType),
+      'taxType': serializer.toJson<String>(taxType),
+    };
+  }
+
+  AssetRow copyWith({
+    int? id,
+    String? name,
+    DateTime? openedAt,
+    Value<DateTime?> maturityAt = const Value.absent(),
+    Value<double?> interestRate = const Value.absent(),
+    Value<String?> memo = const Value.absent(),
+    DateTime? createdAt,
+    Value<DateTime?> updatedAt = const Value.absent(),
+    String? kind,
+    String? interestType,
+    String? taxType,
+  }) => AssetRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    openedAt: openedAt ?? this.openedAt,
+    maturityAt: maturityAt.present ? maturityAt.value : this.maturityAt,
+    interestRate: interestRate.present ? interestRate.value : this.interestRate,
+    memo: memo.present ? memo.value : this.memo,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    kind: kind ?? this.kind,
+    interestType: interestType ?? this.interestType,
+    taxType: taxType ?? this.taxType,
+  );
+  AssetRow copyWithCompanion(AssetsCompanion data) {
+    return AssetRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      openedAt: data.openedAt.present ? data.openedAt.value : this.openedAt,
+      maturityAt: data.maturityAt.present ? data.maturityAt.value : this.maturityAt,
+      interestRate: data.interestRate.present
+          ? data.interestRate.value
+          : this.interestRate,
+      memo: data.memo.present ? data.memo.value : this.memo,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      interestType: data.interestType.present
+          ? data.interestType.value
+          : this.interestType,
+      taxType: data.taxType.present ? data.taxType.value : this.taxType,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AssetRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('openedAt: $openedAt, ')
+          ..write('maturityAt: $maturityAt, ')
+          ..write('interestRate: $interestRate, ')
+          ..write('memo: $memo, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('kind: $kind, ')
+          ..write('interestType: $interestType, ')
+          ..write('taxType: $taxType')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    openedAt,
+    maturityAt,
+    interestRate,
+    memo,
+    createdAt,
+    updatedAt,
+    kind,
+    interestType,
+    taxType,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AssetRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.openedAt == this.openedAt &&
+          other.maturityAt == this.maturityAt &&
+          other.interestRate == this.interestRate &&
+          other.memo == this.memo &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.kind == this.kind &&
+          other.interestType == this.interestType &&
+          other.taxType == this.taxType);
+}
+
+class AssetsCompanion extends UpdateCompanion<AssetRow> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<DateTime> openedAt;
+  final Value<DateTime?> maturityAt;
+  final Value<double?> interestRate;
+  final Value<String?> memo;
+  final Value<DateTime> createdAt;
+  final Value<DateTime?> updatedAt;
+  final Value<String> kind;
+  final Value<String> interestType;
+  final Value<String> taxType;
+  const AssetsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.openedAt = const Value.absent(),
+    this.maturityAt = const Value.absent(),
+    this.interestRate = const Value.absent(),
+    this.memo = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.interestType = const Value.absent(),
+    this.taxType = const Value.absent(),
+  });
+  AssetsCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    required DateTime openedAt,
+    this.maturityAt = const Value.absent(),
+    this.interestRate = const Value.absent(),
+    this.memo = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.interestType = const Value.absent(),
+    this.taxType = const Value.absent(),
+  }) : name = Value(name),
+       openedAt = Value(openedAt);
+  static Insertable<AssetRow> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<DateTime>? openedAt,
+    Expression<DateTime>? maturityAt,
+    Expression<double>? interestRate,
+    Expression<String>? memo,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? kind,
+    Expression<String>? interestType,
+    Expression<String>? taxType,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (openedAt != null) 'opened_at': openedAt,
+      if (maturityAt != null) 'maturity_at': maturityAt,
+      if (interestRate != null) 'interest_rate': interestRate,
+      if (memo != null) 'memo': memo,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (kind != null) 'kind': kind,
+      if (interestType != null) 'interest_type': interestType,
+      if (taxType != null) 'tax_type': taxType,
+    });
+  }
+
+  AssetsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<DateTime>? openedAt,
+    Value<DateTime?>? maturityAt,
+    Value<double?>? interestRate,
+    Value<String?>? memo,
+    Value<DateTime>? createdAt,
+    Value<DateTime?>? updatedAt,
+    Value<String>? kind,
+    Value<String>? interestType,
+    Value<String>? taxType,
+  }) {
+    return AssetsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      openedAt: openedAt ?? this.openedAt,
+      maturityAt: maturityAt ?? this.maturityAt,
+      interestRate: interestRate ?? this.interestRate,
+      memo: memo ?? this.memo,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      kind: kind ?? this.kind,
+      interestType: interestType ?? this.interestType,
+      taxType: taxType ?? this.taxType,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (openedAt.present) {
+      map['opened_at'] = Variable<DateTime>(openedAt.value);
+    }
+    if (maturityAt.present) {
+      map['maturity_at'] = Variable<DateTime>(maturityAt.value);
+    }
+    if (interestRate.present) {
+      map['interest_rate'] = Variable<double>(interestRate.value);
+    }
+    if (memo.present) {
+      map['memo'] = Variable<String>(memo.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (interestType.present) {
+      map['interest_type'] = Variable<String>(interestType.value);
+    }
+    if (taxType.present) {
+      map['tax_type'] = Variable<String>(taxType.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AssetsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('openedAt: $openedAt, ')
+          ..write('maturityAt: $maturityAt, ')
+          ..write('interestRate: $interestRate, ')
+          ..write('memo: $memo, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('kind: $kind, ')
+          ..write('interestType: $interestType, ')
+          ..write('taxType: $taxType')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AssetEntriesTable extends AssetEntries
+    with TableInfo<$AssetEntriesTable, AssetEntryRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AssetEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+  );
+  static const VerificationMeta _assetIdMeta = const VerificationMeta('assetId');
+  @override
+  late final GeneratedColumn<int> assetId = GeneratedColumn<int>(
+    'asset_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES assets (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<DateTime> date = GeneratedColumn<DateTime>(
+    'date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<int> amount = GeneratedColumn<int>(
+    'amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _transactionIdMeta = const VerificationMeta(
+    'transactionId',
+  );
+  @override
+  late final GeneratedColumn<int> transactionId = GeneratedColumn<int>(
+    'transaction_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES transactions (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _memoMeta = const VerificationMeta('memo');
+  @override
+  late final GeneratedColumn<String> memo = GeneratedColumn<String>(
+    'memo',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _transferPeerIdMeta = const VerificationMeta(
+    'transferPeerId',
+  );
+  @override
+  late final GeneratedColumn<int> transferPeerId = GeneratedColumn<int>(
+    'transfer_peer_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isInitialMeta = const VerificationMeta('isInitial');
+  @override
+  late final GeneratedColumn<bool> isInitial = GeneratedColumn<bool>(
+    'is_initial',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_initial" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _fillCategoryIdMeta = const VerificationMeta(
+    'fillCategoryId',
+  );
+  @override
+  late final GeneratedColumn<int> fillCategoryId = GeneratedColumn<int>(
+    'fill_category_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fillEnvelopeMeta = const VerificationMeta(
+    'fillEnvelope',
+  );
+  @override
+  late final GeneratedColumn<String> fillEnvelope = GeneratedColumn<String>(
+    'fill_envelope',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    assetId,
+    date,
+    amount,
+    transactionId,
+    memo,
+    createdAt,
+    transferPeerId,
+    isInitial,
+    fillCategoryId,
+    fillEnvelope,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'asset_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AssetEntryRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('asset_id')) {
+      context.handle(
+        _assetIdMeta,
+        assetId.isAcceptableOrUnknown(data['asset_id']!, _assetIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_assetIdMeta);
+    }
+    if (data.containsKey('date')) {
+      context.handle(_dateMeta, date.isAcceptableOrUnknown(data['date']!, _dateMeta));
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMeta);
+    }
+    if (data.containsKey('transaction_id')) {
+      context.handle(
+        _transactionIdMeta,
+        transactionId.isAcceptableOrUnknown(data['transaction_id']!, _transactionIdMeta),
+      );
+    }
+    if (data.containsKey('memo')) {
+      context.handle(_memoMeta, memo.isAcceptableOrUnknown(data['memo']!, _memoMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('transfer_peer_id')) {
+      context.handle(
+        _transferPeerIdMeta,
+        transferPeerId.isAcceptableOrUnknown(
+          data['transfer_peer_id']!,
+          _transferPeerIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_initial')) {
+      context.handle(
+        _isInitialMeta,
+        isInitial.isAcceptableOrUnknown(data['is_initial']!, _isInitialMeta),
+      );
+    }
+    if (data.containsKey('fill_category_id')) {
+      context.handle(
+        _fillCategoryIdMeta,
+        fillCategoryId.isAcceptableOrUnknown(
+          data['fill_category_id']!,
+          _fillCategoryIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('fill_envelope')) {
+      context.handle(
+        _fillEnvelopeMeta,
+        fillEnvelope.isAcceptableOrUnknown(data['fill_envelope']!, _fillEnvelopeMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AssetEntryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AssetEntryRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      assetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}asset_id'],
+      )!,
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}date'],
+      )!,
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount'],
+      )!,
+      transactionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}transaction_id'],
+      ),
+      memo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}memo'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      transferPeerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}transfer_peer_id'],
+      ),
+      isInitial: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_initial'],
+      )!,
+      fillCategoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}fill_category_id'],
+      ),
+      fillEnvelope: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fill_envelope'],
+      ),
+    );
+  }
+
+  @override
+  $AssetEntriesTable createAlias(String alias) {
+    return $AssetEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class AssetEntryRow extends DataClass implements Insertable<AssetEntryRow> {
+  final int id;
+  final int assetId;
+  final DateTime date;
+  final int amount;
+  final int? transactionId;
+  final String? memo;
+  final DateTime createdAt;
+  final int? transferPeerId;
+  final bool isInitial;
+  final int? fillCategoryId;
+  final String? fillEnvelope;
+  const AssetEntryRow({
+    required this.id,
+    required this.assetId,
+    required this.date,
+    required this.amount,
+    this.transactionId,
+    this.memo,
+    required this.createdAt,
+    this.transferPeerId,
+    required this.isInitial,
+    this.fillCategoryId,
+    this.fillEnvelope,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['asset_id'] = Variable<int>(assetId);
+    map['date'] = Variable<DateTime>(date);
+    map['amount'] = Variable<int>(amount);
+    if (!nullToAbsent || transactionId != null) {
+      map['transaction_id'] = Variable<int>(transactionId);
+    }
+    if (!nullToAbsent || memo != null) {
+      map['memo'] = Variable<String>(memo);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || transferPeerId != null) {
+      map['transfer_peer_id'] = Variable<int>(transferPeerId);
+    }
+    map['is_initial'] = Variable<bool>(isInitial);
+    if (!nullToAbsent || fillCategoryId != null) {
+      map['fill_category_id'] = Variable<int>(fillCategoryId);
+    }
+    if (!nullToAbsent || fillEnvelope != null) {
+      map['fill_envelope'] = Variable<String>(fillEnvelope);
+    }
+    return map;
+  }
+
+  AssetEntriesCompanion toCompanion(bool nullToAbsent) {
+    return AssetEntriesCompanion(
+      id: Value(id),
+      assetId: Value(assetId),
+      date: Value(date),
+      amount: Value(amount),
+      transactionId: transactionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(transactionId),
+      memo: memo == null && nullToAbsent ? const Value.absent() : Value(memo),
+      createdAt: Value(createdAt),
+      transferPeerId: transferPeerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(transferPeerId),
+      isInitial: Value(isInitial),
+      fillCategoryId: fillCategoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fillCategoryId),
+      fillEnvelope: fillEnvelope == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fillEnvelope),
+    );
+  }
+
+  factory AssetEntryRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AssetEntryRow(
+      id: serializer.fromJson<int>(json['id']),
+      assetId: serializer.fromJson<int>(json['assetId']),
+      date: serializer.fromJson<DateTime>(json['date']),
+      amount: serializer.fromJson<int>(json['amount']),
+      transactionId: serializer.fromJson<int?>(json['transactionId']),
+      memo: serializer.fromJson<String?>(json['memo']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      transferPeerId: serializer.fromJson<int?>(json['transferPeerId']),
+      isInitial: serializer.fromJson<bool>(json['isInitial']),
+      fillCategoryId: serializer.fromJson<int?>(json['fillCategoryId']),
+      fillEnvelope: serializer.fromJson<String?>(json['fillEnvelope']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'assetId': serializer.toJson<int>(assetId),
+      'date': serializer.toJson<DateTime>(date),
+      'amount': serializer.toJson<int>(amount),
+      'transactionId': serializer.toJson<int?>(transactionId),
+      'memo': serializer.toJson<String?>(memo),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'transferPeerId': serializer.toJson<int?>(transferPeerId),
+      'isInitial': serializer.toJson<bool>(isInitial),
+      'fillCategoryId': serializer.toJson<int?>(fillCategoryId),
+      'fillEnvelope': serializer.toJson<String?>(fillEnvelope),
+    };
+  }
+
+  AssetEntryRow copyWith({
+    int? id,
+    int? assetId,
+    DateTime? date,
+    int? amount,
+    Value<int?> transactionId = const Value.absent(),
+    Value<String?> memo = const Value.absent(),
+    DateTime? createdAt,
+    Value<int?> transferPeerId = const Value.absent(),
+    bool? isInitial,
+    Value<int?> fillCategoryId = const Value.absent(),
+    Value<String?> fillEnvelope = const Value.absent(),
+  }) => AssetEntryRow(
+    id: id ?? this.id,
+    assetId: assetId ?? this.assetId,
+    date: date ?? this.date,
+    amount: amount ?? this.amount,
+    transactionId: transactionId.present ? transactionId.value : this.transactionId,
+    memo: memo.present ? memo.value : this.memo,
+    createdAt: createdAt ?? this.createdAt,
+    transferPeerId: transferPeerId.present ? transferPeerId.value : this.transferPeerId,
+    isInitial: isInitial ?? this.isInitial,
+    fillCategoryId: fillCategoryId.present ? fillCategoryId.value : this.fillCategoryId,
+    fillEnvelope: fillEnvelope.present ? fillEnvelope.value : this.fillEnvelope,
+  );
+  AssetEntryRow copyWithCompanion(AssetEntriesCompanion data) {
+    return AssetEntryRow(
+      id: data.id.present ? data.id.value : this.id,
+      assetId: data.assetId.present ? data.assetId.value : this.assetId,
+      date: data.date.present ? data.date.value : this.date,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      transactionId: data.transactionId.present
+          ? data.transactionId.value
+          : this.transactionId,
+      memo: data.memo.present ? data.memo.value : this.memo,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      transferPeerId: data.transferPeerId.present
+          ? data.transferPeerId.value
+          : this.transferPeerId,
+      isInitial: data.isInitial.present ? data.isInitial.value : this.isInitial,
+      fillCategoryId: data.fillCategoryId.present
+          ? data.fillCategoryId.value
+          : this.fillCategoryId,
+      fillEnvelope: data.fillEnvelope.present
+          ? data.fillEnvelope.value
+          : this.fillEnvelope,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AssetEntryRow(')
+          ..write('id: $id, ')
+          ..write('assetId: $assetId, ')
+          ..write('date: $date, ')
+          ..write('amount: $amount, ')
+          ..write('transactionId: $transactionId, ')
+          ..write('memo: $memo, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('transferPeerId: $transferPeerId, ')
+          ..write('isInitial: $isInitial, ')
+          ..write('fillCategoryId: $fillCategoryId, ')
+          ..write('fillEnvelope: $fillEnvelope')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    assetId,
+    date,
+    amount,
+    transactionId,
+    memo,
+    createdAt,
+    transferPeerId,
+    isInitial,
+    fillCategoryId,
+    fillEnvelope,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AssetEntryRow &&
+          other.id == this.id &&
+          other.assetId == this.assetId &&
+          other.date == this.date &&
+          other.amount == this.amount &&
+          other.transactionId == this.transactionId &&
+          other.memo == this.memo &&
+          other.createdAt == this.createdAt &&
+          other.transferPeerId == this.transferPeerId &&
+          other.isInitial == this.isInitial &&
+          other.fillCategoryId == this.fillCategoryId &&
+          other.fillEnvelope == this.fillEnvelope);
+}
+
+class AssetEntriesCompanion extends UpdateCompanion<AssetEntryRow> {
+  final Value<int> id;
+  final Value<int> assetId;
+  final Value<DateTime> date;
+  final Value<int> amount;
+  final Value<int?> transactionId;
+  final Value<String?> memo;
+  final Value<DateTime> createdAt;
+  final Value<int?> transferPeerId;
+  final Value<bool> isInitial;
+  final Value<int?> fillCategoryId;
+  final Value<String?> fillEnvelope;
+  const AssetEntriesCompanion({
+    this.id = const Value.absent(),
+    this.assetId = const Value.absent(),
+    this.date = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.transactionId = const Value.absent(),
+    this.memo = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.transferPeerId = const Value.absent(),
+    this.isInitial = const Value.absent(),
+    this.fillCategoryId = const Value.absent(),
+    this.fillEnvelope = const Value.absent(),
+  });
+  AssetEntriesCompanion.insert({
+    this.id = const Value.absent(),
+    required int assetId,
+    required DateTime date,
+    required int amount,
+    this.transactionId = const Value.absent(),
+    this.memo = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.transferPeerId = const Value.absent(),
+    this.isInitial = const Value.absent(),
+    this.fillCategoryId = const Value.absent(),
+    this.fillEnvelope = const Value.absent(),
+  }) : assetId = Value(assetId),
+       date = Value(date),
+       amount = Value(amount);
+  static Insertable<AssetEntryRow> custom({
+    Expression<int>? id,
+    Expression<int>? assetId,
+    Expression<DateTime>? date,
+    Expression<int>? amount,
+    Expression<int>? transactionId,
+    Expression<String>? memo,
+    Expression<DateTime>? createdAt,
+    Expression<int>? transferPeerId,
+    Expression<bool>? isInitial,
+    Expression<int>? fillCategoryId,
+    Expression<String>? fillEnvelope,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (assetId != null) 'asset_id': assetId,
+      if (date != null) 'date': date,
+      if (amount != null) 'amount': amount,
+      if (transactionId != null) 'transaction_id': transactionId,
+      if (memo != null) 'memo': memo,
+      if (createdAt != null) 'created_at': createdAt,
+      if (transferPeerId != null) 'transfer_peer_id': transferPeerId,
+      if (isInitial != null) 'is_initial': isInitial,
+      if (fillCategoryId != null) 'fill_category_id': fillCategoryId,
+      if (fillEnvelope != null) 'fill_envelope': fillEnvelope,
+    });
+  }
+
+  AssetEntriesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? assetId,
+    Value<DateTime>? date,
+    Value<int>? amount,
+    Value<int?>? transactionId,
+    Value<String?>? memo,
+    Value<DateTime>? createdAt,
+    Value<int?>? transferPeerId,
+    Value<bool>? isInitial,
+    Value<int?>? fillCategoryId,
+    Value<String?>? fillEnvelope,
+  }) {
+    return AssetEntriesCompanion(
+      id: id ?? this.id,
+      assetId: assetId ?? this.assetId,
+      date: date ?? this.date,
+      amount: amount ?? this.amount,
+      transactionId: transactionId ?? this.transactionId,
+      memo: memo ?? this.memo,
+      createdAt: createdAt ?? this.createdAt,
+      transferPeerId: transferPeerId ?? this.transferPeerId,
+      isInitial: isInitial ?? this.isInitial,
+      fillCategoryId: fillCategoryId ?? this.fillCategoryId,
+      fillEnvelope: fillEnvelope ?? this.fillEnvelope,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (assetId.present) {
+      map['asset_id'] = Variable<int>(assetId.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<DateTime>(date.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<int>(amount.value);
+    }
+    if (transactionId.present) {
+      map['transaction_id'] = Variable<int>(transactionId.value);
+    }
+    if (memo.present) {
+      map['memo'] = Variable<String>(memo.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (transferPeerId.present) {
+      map['transfer_peer_id'] = Variable<int>(transferPeerId.value);
+    }
+    if (isInitial.present) {
+      map['is_initial'] = Variable<bool>(isInitial.value);
+    }
+    if (fillCategoryId.present) {
+      map['fill_category_id'] = Variable<int>(fillCategoryId.value);
+    }
+    if (fillEnvelope.present) {
+      map['fill_envelope'] = Variable<String>(fillEnvelope.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AssetEntriesCompanion(')
+          ..write('id: $id, ')
+          ..write('assetId: $assetId, ')
+          ..write('date: $date, ')
+          ..write('amount: $amount, ')
+          ..write('transactionId: $transactionId, ')
+          ..write('memo: $memo, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('transferPeerId: $transferPeerId, ')
+          ..write('isInitial: $isInitial, ')
+          ..write('fillCategoryId: $fillCategoryId, ')
+          ..write('fillEnvelope: $fillEnvelope')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1990,6 +3255,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $RatioItemsTable ratioItems = $RatioItemsTable(this);
   late final $TransactionsTable transactions = $TransactionsTable(this);
   late final $EntryCategoriesTable entryCategories = $EntryCategoriesTable(this);
+  late final $AssetsTable assets = $AssetsTable(this);
+  late final $AssetEntriesTable assetEntries = $AssetEntriesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2000,6 +3267,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     ratioItems,
     transactions,
     entryCategories,
+    assets,
+    assetEntries,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2013,6 +3282,17 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('transactions', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('assets', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('asset_entries', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'transactions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('asset_entries', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -3099,6 +4379,22 @@ final class $$TransactionsTableReferences
     if (item == null) return manager;
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
+
+  static MultiTypedResultKey<$AssetEntriesTable, List<AssetEntryRow>>
+  _assetEntriesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.assetEntries,
+    aliasName: 'transactions__id__asset_entries__transaction_id',
+  );
+
+  $$AssetEntriesTableProcessedTableManager get assetEntriesRefs {
+    final manager = $$AssetEntriesTableTableManager(
+      $_db,
+      $_db.assetEntries,
+    ).filter((f) => f.transactionId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_assetEntriesRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
 }
 
 class $$TransactionsTableFilterComposer
@@ -3194,6 +4490,30 @@ class $$TransactionsTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> assetEntriesRefs(
+    Expression<bool> Function($$AssetEntriesTableFilterComposer f) f,
+  ) {
+    final $$AssetEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.assetEntries,
+      getReferencedColumn: (t) => t.transactionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.assetEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -3381,6 +4701,30 @@ class $$TransactionsTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> assetEntriesRefs<T extends Object>(
+    Expression<T> Function($$AssetEntriesTableAnnotationComposer a) f,
+  ) {
+    final $$AssetEntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.assetEntries,
+      getReferencedColumn: (t) => t.transactionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetEntriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.assetEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$TransactionsTableTableManager
@@ -3396,7 +4740,11 @@ class $$TransactionsTableTableManager
           $$TransactionsTableUpdateCompanionBuilder,
           (TransactionRow, $$TransactionsTableReferences),
           TransactionRow,
-          PrefetchHooks Function({bool budgetCategoryId, bool sourceTransactionId})
+          PrefetchHooks Function({
+            bool budgetCategoryId,
+            bool sourceTransactionId,
+            bool assetEntriesRefs,
+          })
         > {
   $$TransactionsTableTableManager(_$AppDatabase db, $TransactionsTable table)
     : super(
@@ -3474,10 +4822,14 @@ class $$TransactionsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({budgetCategoryId = false, sourceTransactionId = false}) {
+              ({
+                budgetCategoryId = false,
+                sourceTransactionId = false,
+                assetEntriesRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
-                  explicitlyWatchedTables: [],
+                  explicitlyWatchedTables: [if (assetEntriesRefs) db.assetEntries],
                   addJoins:
                       <
                         T extends TableManagerState<
@@ -3524,7 +4876,27 @@ class $$TransactionsTableTableManager
                         return state;
                       },
                   getPrefetchedDataCallback: (items) async {
-                    return [];
+                    return [
+                      if (assetEntriesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          TransactionRow,
+                          $TransactionsTable,
+                          AssetEntryRow,
+                          $AssetEntriesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$TransactionsTableReferences
+                              ._assetEntriesRefsTable(db),
+                          managerFromTypedResult: (p0) => $$TransactionsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).assetEntriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'transaction_id',
+                          typedResults: items,
+                        ),
+                    ];
                   },
                 );
               },
@@ -3544,7 +4916,11 @@ typedef $$TransactionsTableProcessedTableManager =
       $$TransactionsTableUpdateCompanionBuilder,
       (TransactionRow, $$TransactionsTableReferences),
       TransactionRow,
-      PrefetchHooks Function({bool budgetCategoryId, bool sourceTransactionId})
+      PrefetchHooks Function({
+        bool budgetCategoryId,
+        bool sourceTransactionId,
+        bool assetEntriesRefs,
+      })
     >;
 typedef $$EntryCategoriesTableCreateCompanionBuilder =
     EntryCategoriesCompanion Function({
@@ -3741,6 +5117,887 @@ typedef $$EntryCategoriesTableProcessedTableManager =
       EntryCategoryRow,
       PrefetchHooks Function()
     >;
+typedef $$AssetsTableCreateCompanionBuilder =
+    AssetsCompanion Function({
+      Value<int> id,
+      required String name,
+      required DateTime openedAt,
+      Value<DateTime?> maturityAt,
+      Value<double?> interestRate,
+      Value<String?> memo,
+      Value<DateTime> createdAt,
+      Value<DateTime?> updatedAt,
+      Value<String> kind,
+      Value<String> interestType,
+      Value<String> taxType,
+    });
+typedef $$AssetsTableUpdateCompanionBuilder =
+    AssetsCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<DateTime> openedAt,
+      Value<DateTime?> maturityAt,
+      Value<double?> interestRate,
+      Value<String?> memo,
+      Value<DateTime> createdAt,
+      Value<DateTime?> updatedAt,
+      Value<String> kind,
+      Value<String> interestType,
+      Value<String> taxType,
+    });
+
+final class $$AssetsTableReferences
+    extends BaseReferences<_$AppDatabase, $AssetsTable, AssetRow> {
+  $$AssetsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$AssetEntriesTable, List<AssetEntryRow>>
+  _assetEntriesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.assetEntries,
+    aliasName: 'assets__id__asset_entries__asset_id',
+  );
+
+  $$AssetEntriesTableProcessedTableManager get assetEntriesRefs {
+    final manager = $$AssetEntriesTableTableManager(
+      $_db,
+      $_db.assetEntries,
+    ).filter((f) => f.assetId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_assetEntriesRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$AssetsTableFilterComposer extends Composer<_$AppDatabase, $AssetsTable> {
+  $$AssetsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get openedAt => $composableBuilder(
+    column: $table.openedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get maturityAt => $composableBuilder(
+    column: $table.maturityAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get interestRate => $composableBuilder(
+    column: $table.interestRate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get memo =>
+      $composableBuilder(column: $table.memo, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get interestType => $composableBuilder(
+    column: $table.interestType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get taxType => $composableBuilder(
+    column: $table.taxType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> assetEntriesRefs(
+    Expression<bool> Function($$AssetEntriesTableFilterComposer f) f,
+  ) {
+    final $$AssetEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.assetEntries,
+      getReferencedColumn: (t) => t.assetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.assetEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$AssetsTableOrderingComposer extends Composer<_$AppDatabase, $AssetsTable> {
+  $$AssetsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get openedAt => $composableBuilder(
+    column: $table.openedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get maturityAt => $composableBuilder(
+    column: $table.maturityAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get interestRate => $composableBuilder(
+    column: $table.interestRate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get memo => $composableBuilder(
+    column: $table.memo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get interestType => $composableBuilder(
+    column: $table.interestType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get taxType => $composableBuilder(
+    column: $table.taxType,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AssetsTableAnnotationComposer extends Composer<_$AppDatabase, $AssetsTable> {
+  $$AssetsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get openedAt =>
+      $composableBuilder(column: $table.openedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get maturityAt =>
+      $composableBuilder(column: $table.maturityAt, builder: (column) => column);
+
+  GeneratedColumn<double> get interestRate =>
+      $composableBuilder(column: $table.interestRate, builder: (column) => column);
+
+  GeneratedColumn<String> get memo =>
+      $composableBuilder(column: $table.memo, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get interestType =>
+      $composableBuilder(column: $table.interestType, builder: (column) => column);
+
+  GeneratedColumn<String> get taxType =>
+      $composableBuilder(column: $table.taxType, builder: (column) => column);
+
+  Expression<T> assetEntriesRefs<T extends Object>(
+    Expression<T> Function($$AssetEntriesTableAnnotationComposer a) f,
+  ) {
+    final $$AssetEntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.assetEntries,
+      getReferencedColumn: (t) => t.assetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetEntriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.assetEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$AssetsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AssetsTable,
+          AssetRow,
+          $$AssetsTableFilterComposer,
+          $$AssetsTableOrderingComposer,
+          $$AssetsTableAnnotationComposer,
+          $$AssetsTableCreateCompanionBuilder,
+          $$AssetsTableUpdateCompanionBuilder,
+          (AssetRow, $$AssetsTableReferences),
+          AssetRow,
+          PrefetchHooks Function({bool assetEntriesRefs})
+        > {
+  $$AssetsTableTableManager(_$AppDatabase db, $AssetsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AssetsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AssetsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AssetsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<DateTime> openedAt = const Value.absent(),
+                Value<DateTime?> maturityAt = const Value.absent(),
+                Value<double?> interestRate = const Value.absent(),
+                Value<String?> memo = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> interestType = const Value.absent(),
+                Value<String> taxType = const Value.absent(),
+              }) => AssetsCompanion(
+                id: id,
+                name: name,
+                openedAt: openedAt,
+                maturityAt: maturityAt,
+                interestRate: interestRate,
+                memo: memo,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                kind: kind,
+                interestType: interestType,
+                taxType: taxType,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                required DateTime openedAt,
+                Value<DateTime?> maturityAt = const Value.absent(),
+                Value<double?> interestRate = const Value.absent(),
+                Value<String?> memo = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> interestType = const Value.absent(),
+                Value<String> taxType = const Value.absent(),
+              }) => AssetsCompanion.insert(
+                id: id,
+                name: name,
+                openedAt: openedAt,
+                maturityAt: maturityAt,
+                interestRate: interestRate,
+                memo: memo,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                kind: kind,
+                interestType: interestType,
+                taxType: taxType,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AssetsTable, AssetRow>(table),
+                  $$AssetsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({assetEntriesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (assetEntriesRefs) db.assetEntries],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (assetEntriesRefs)
+                    await $_getPrefetchedDataByColumns<
+                      AssetRow,
+                      $AssetsTable,
+                      AssetEntryRow,
+                      $AssetEntriesTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$AssetsTableReferences._assetEntriesRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$AssetsTableReferences(db, table, p0).assetEntriesRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'asset_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AssetsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AssetsTable,
+      AssetRow,
+      $$AssetsTableFilterComposer,
+      $$AssetsTableOrderingComposer,
+      $$AssetsTableAnnotationComposer,
+      $$AssetsTableCreateCompanionBuilder,
+      $$AssetsTableUpdateCompanionBuilder,
+      (AssetRow, $$AssetsTableReferences),
+      AssetRow,
+      PrefetchHooks Function({bool assetEntriesRefs})
+    >;
+typedef $$AssetEntriesTableCreateCompanionBuilder =
+    AssetEntriesCompanion Function({
+      Value<int> id,
+      required int assetId,
+      required DateTime date,
+      required int amount,
+      Value<int?> transactionId,
+      Value<String?> memo,
+      Value<DateTime> createdAt,
+      Value<int?> transferPeerId,
+      Value<bool> isInitial,
+      Value<int?> fillCategoryId,
+      Value<String?> fillEnvelope,
+    });
+typedef $$AssetEntriesTableUpdateCompanionBuilder =
+    AssetEntriesCompanion Function({
+      Value<int> id,
+      Value<int> assetId,
+      Value<DateTime> date,
+      Value<int> amount,
+      Value<int?> transactionId,
+      Value<String?> memo,
+      Value<DateTime> createdAt,
+      Value<int?> transferPeerId,
+      Value<bool> isInitial,
+      Value<int?> fillCategoryId,
+      Value<String?> fillEnvelope,
+    });
+
+final class $$AssetEntriesTableReferences
+    extends BaseReferences<_$AppDatabase, $AssetEntriesTable, AssetEntryRow> {
+  $$AssetEntriesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AssetsTable _assetIdTable(_$AppDatabase db) =>
+      db.assets.createAlias('asset_entries__asset_id__assets__id');
+
+  $$AssetsTableProcessedTableManager get assetId {
+    final $_column = $_itemColumn<int>('asset_id')!;
+
+    final manager = $$AssetsTableTableManager(
+      $_db,
+      $_db.assets,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_assetIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static $TransactionsTable _transactionIdTable(_$AppDatabase db) =>
+      db.transactions.createAlias('asset_entries__transaction_id__transactions__id');
+
+  $$TransactionsTableProcessedTableManager? get transactionId {
+    final $_column = $_itemColumn<int>('transaction_id');
+    if ($_column == null) return null;
+    final manager = $$TransactionsTableTableManager(
+      $_db,
+      $_db.transactions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_transactionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$AssetEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $AssetEntriesTable> {
+  $$AssetEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get memo =>
+      $composableBuilder(column: $table.memo, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get transferPeerId => $composableBuilder(
+    column: $table.transferPeerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isInitial => $composableBuilder(
+    column: $table.isInitial,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fillCategoryId => $composableBuilder(
+    column: $table.fillCategoryId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fillEnvelope => $composableBuilder(
+    column: $table.fillEnvelope,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$AssetsTableFilterComposer get assetId {
+    final $$AssetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableFilterComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TransactionsTableFilterComposer get transactionId {
+    final $$TransactionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableFilterComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AssetEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $AssetEntriesTable> {
+  $$AssetEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get memo => $composableBuilder(
+    column: $table.memo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get transferPeerId => $composableBuilder(
+    column: $table.transferPeerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isInitial => $composableBuilder(
+    column: $table.isInitial,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fillCategoryId => $composableBuilder(
+    column: $table.fillCategoryId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fillEnvelope => $composableBuilder(
+    column: $table.fillEnvelope,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$AssetsTableOrderingComposer get assetId {
+    final $$AssetsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableOrderingComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TransactionsTableOrderingComposer get transactionId {
+    final $$TransactionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AssetEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AssetEntriesTable> {
+  $$AssetEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<int> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<String> get memo =>
+      $composableBuilder(column: $table.memo, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get transferPeerId =>
+      $composableBuilder(column: $table.transferPeerId, builder: (column) => column);
+
+  GeneratedColumn<bool> get isInitial =>
+      $composableBuilder(column: $table.isInitial, builder: (column) => column);
+
+  GeneratedColumn<int> get fillCategoryId =>
+      $composableBuilder(column: $table.fillCategoryId, builder: (column) => column);
+
+  GeneratedColumn<String> get fillEnvelope =>
+      $composableBuilder(column: $table.fillEnvelope, builder: (column) => column);
+
+  $$AssetsTableAnnotationComposer get assetId {
+    final $$AssetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.assetId,
+      referencedTable: $db.assets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AssetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.assets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TransactionsTableAnnotationComposer get transactionId {
+    final $$TransactionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AssetEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AssetEntriesTable,
+          AssetEntryRow,
+          $$AssetEntriesTableFilterComposer,
+          $$AssetEntriesTableOrderingComposer,
+          $$AssetEntriesTableAnnotationComposer,
+          $$AssetEntriesTableCreateCompanionBuilder,
+          $$AssetEntriesTableUpdateCompanionBuilder,
+          (AssetEntryRow, $$AssetEntriesTableReferences),
+          AssetEntryRow,
+          PrefetchHooks Function({bool assetId, bool transactionId})
+        > {
+  $$AssetEntriesTableTableManager(_$AppDatabase db, $AssetEntriesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AssetEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AssetEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AssetEntriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> assetId = const Value.absent(),
+                Value<DateTime> date = const Value.absent(),
+                Value<int> amount = const Value.absent(),
+                Value<int?> transactionId = const Value.absent(),
+                Value<String?> memo = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int?> transferPeerId = const Value.absent(),
+                Value<bool> isInitial = const Value.absent(),
+                Value<int?> fillCategoryId = const Value.absent(),
+                Value<String?> fillEnvelope = const Value.absent(),
+              }) => AssetEntriesCompanion(
+                id: id,
+                assetId: assetId,
+                date: date,
+                amount: amount,
+                transactionId: transactionId,
+                memo: memo,
+                createdAt: createdAt,
+                transferPeerId: transferPeerId,
+                isInitial: isInitial,
+                fillCategoryId: fillCategoryId,
+                fillEnvelope: fillEnvelope,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int assetId,
+                required DateTime date,
+                required int amount,
+                Value<int?> transactionId = const Value.absent(),
+                Value<String?> memo = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int?> transferPeerId = const Value.absent(),
+                Value<bool> isInitial = const Value.absent(),
+                Value<int?> fillCategoryId = const Value.absent(),
+                Value<String?> fillEnvelope = const Value.absent(),
+              }) => AssetEntriesCompanion.insert(
+                id: id,
+                assetId: assetId,
+                date: date,
+                amount: amount,
+                transactionId: transactionId,
+                memo: memo,
+                createdAt: createdAt,
+                transferPeerId: transferPeerId,
+                isInitial: isInitial,
+                fillCategoryId: fillCategoryId,
+                fillEnvelope: fillEnvelope,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AssetEntriesTable, AssetEntryRow>(table),
+                  $$AssetEntriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({assetId = false, transactionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (assetId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.assetId,
+                                referencedTable: $$AssetEntriesTableReferences
+                                    ._assetIdTable(db),
+                                referencedColumn: $$AssetEntriesTableReferences
+                                    ._assetIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+                    if (transactionId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.transactionId,
+                                referencedTable: $$AssetEntriesTableReferences
+                                    ._transactionIdTable(db),
+                                referencedColumn: $$AssetEntriesTableReferences
+                                    ._transactionIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AssetEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AssetEntriesTable,
+      AssetEntryRow,
+      $$AssetEntriesTableFilterComposer,
+      $$AssetEntriesTableOrderingComposer,
+      $$AssetEntriesTableAnnotationComposer,
+      $$AssetEntriesTableCreateCompanionBuilder,
+      $$AssetEntriesTableUpdateCompanionBuilder,
+      (AssetEntryRow, $$AssetEntriesTableReferences),
+      AssetEntryRow,
+      PrefetchHooks Function({bool assetId, bool transactionId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3755,4 +6012,7 @@ class $AppDatabaseManager {
       $$TransactionsTableTableManager(_db, _db.transactions);
   $$EntryCategoriesTableTableManager get entryCategories =>
       $$EntryCategoriesTableTableManager(_db, _db.entryCategories);
+  $$AssetsTableTableManager get assets => $$AssetsTableTableManager(_db, _db.assets);
+  $$AssetEntriesTableTableManager get assetEntries =>
+      $$AssetEntriesTableTableManager(_db, _db.assetEntries);
 }

@@ -5,13 +5,19 @@
 
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show Value;
+
 import 'package:moa/data/app_exception.dart';
 import 'package:moa/data/local/app_database.dart';
 
 class BackupService {
   // JSON 구조가 바뀌면 올리고, 가져오기에서 버전별로 처리
   // 1: 카테고리, 비율, 거래 / 2: + 수입·지출 카테고리(entryCategories), 거래.fundSource
-  static const int formatVersion = 2;
+  // 3: + 내 자산(assets) / 4: + 자산의 종류·이자 방식·월 납입액(v8에서 삭제, 가져올 때 무시)·과세 유형
+  // 5: + 자산 입출금 내역(assetEntries), 자산의 amount 없음 (금액 = 내역 합계)
+  // 6: + 내역.transferPeerId(옮기기) / 7: + 내역.isInitial(초기 금액)
+  // 9: + 내역.fillCategoryId·fillEnvelope(예산 채우기). 8은 자산.monthlyDeposit 삭제(가져올 때 무시)라 건너뜀
+  static const int formatVersion = 9;
 
   final AppDatabase _db;
   BackupService(this._db);
@@ -36,6 +42,10 @@ class BackupService {
           .map((r) => r.toJson())
           .toList(),
       'entryCategories': (await _db.select(_db.entryCategories).get())
+          .map((r) => r.toJson())
+          .toList(),
+      'assets': (await _db.select(_db.assets).get()).map((r) => r.toJson()).toList(),
+      'assetEntries': (await _db.select(_db.assetEntries).get())
           .map((r) => r.toJson())
           .toList(),
     };
@@ -77,14 +87,61 @@ class BackupService {
       final entryCategories = list(
         'entryCategories',
       ).map(EntryCategoryRow.fromJson).toList();
+      // v2 이하 백업에는 자산이 없음 → 그때는 지금 기기의 자산과 입출금 내역을 그대로 둠
+      final hasAssets = data.containsKey('assets');
+      // v5 입출금 내역. v3·v4 백업은 자산마다 적어 둔 amount를 개설일 입금 하나로 바꿈
+      final entries = data.containsKey('assetEntries')
+          ? list('assetEntries')
+                .map(
+                  (json) => AssetEntryRow.fromJson({
+                    // v6 이하에는 isInitial이 없음 → 예전 "등록 전" 메모로 알아봄 (DB 마이그레이션과 같은 규칙)
+                    'isInitial':
+                        json['transactionId'] == null &&
+                        json['transferPeerId'] == null &&
+                        (json['memo'] == '등록 전 입금' || json['memo'] == '등록 전 잔액'),
+                    ...json,
+                  }),
+                )
+                .toList()
+          : [
+              for (final json in list('assets'))
+                if (((json['amount'] as num?) ?? 0) > 0)
+                  AssetEntriesCompanion.insert(
+                    assetId: json['id'] as int,
+                    date: DateTime.fromMillisecondsSinceEpoch(json['openedAt'] as int),
+                    amount: (json['amount'] as num).toInt(),
+                    memo: const Value('등록 전 잔액'),
+                    isInitial: const Value(true),
+                  ),
+            ];
+      // v3 백업의 자산에는 v4 칸이 없음 → DB 기본값과 같은 값으로 채운 뒤 읽음
+      final assets = list('assets')
+          .map(
+            (json) => AssetRow.fromJson({
+              'kind': '예금',
+              'interestType': '단리',
+              'taxType': '일반과세',
+              ...json, // 백업에 값이 있으면 그 값이 위 기본값을 덮어씀
+            }),
+          )
+          .toList();
 
       await _db.transaction(() async {
-        // 지우는 순서: 다른 테이블을 가리키는 쪽부터 (거래 → 비율 항목 → 묶음 → 카테고리)
+        // 지우는 순서: 다른 테이블을 가리키는 쪽부터 (자산 내역 → 거래 → 비율 항목 → 묶음 → 카테고리)
+        if (hasAssets) {
+          await _db.delete(_db.assetEntries).go();
+        } else {
+          // 자산을 남길 때: 거래를 지우면 연결된 내역까지 지워지므로(CASCADE) 먼저 연결만 끊어 금액을 지킴
+          await _db
+              .update(_db.assetEntries)
+              .write(const AssetEntriesCompanion(transactionId: Value(null)));
+        }
         await _db.delete(_db.transactions).go();
         await _db.delete(_db.ratioItems).go();
         await _db.delete(_db.ratioSets).go();
         await _db.delete(_db.budgetCategories).go();
         if (hasEntryCategories) await _db.delete(_db.entryCategories).go();
+        if (hasAssets) await _db.delete(_db.assets).go();
 
         // 넣는 순서: 가리켜지는 쪽부터
         for (final r in categories) {
@@ -101,6 +158,15 @@ class BackupService {
         }
         for (final r in entryCategories) {
           await _db.into(_db.entryCategories).insert(r);
+        }
+        for (final r in assets) {
+          await _db.into(_db.assets).insert(r);
+        }
+        // 내역은 자산·거래를 가리키므로 맨 마지막
+        if (hasAssets) {
+          for (final r in entries) {
+            await _db.into(_db.assetEntries).insert(r);
+          }
         }
       });
     } on AppException {

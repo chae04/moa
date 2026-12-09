@@ -3,14 +3,14 @@
 // - 탭 2 "1년 추이": 1~12월 막대 = 그 달 모은 돈(수입 - 지출). 양수 파란색 위, 음수 빨간색 아래
 //   막대를 누르면 그 달의 거래 목록으로 이동 (미래 달은 이동 안 함)
 // - "모은 돈" = 수입 - 지출. 홈의 "저축"(저축 유형 합계)과 다른 값이라 이름을 구분
-// - 데이터는 AppRepositories.stats (로컬 구현 / 서버 /api/stats)
+// - 데이터는 AppRepositories.stats
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:moa/constants/colors.dart';
 import 'package:moa/data/app_repositories.dart';
 import 'package:moa/models/stats_model.dart';
-import 'package:moa/utils/api_error.dart';
+import 'package:moa/utils/error_message.dart';
 import 'package:moa/utils/format.dart';
 
 class StatsScreen extends StatefulWidget {
@@ -76,7 +76,7 @@ class _StatsScreenState extends State<StatsScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text(apiErrorMessage(e, fallback))));
+    ).showSnackBar(SnackBar(content: Text(errorMessage(e, fallback))));
   }
 
   @override
