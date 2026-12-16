@@ -1,6 +1,8 @@
 // [역할] 홈 화면 데이터 모델
 // - 합계, 카테고리별 예산·사용액, 일일 추천 예산을 LocalHomeRepository가 한 번에 계산해서 준다.
 
+import 'package:moa/models/transaction_model.dart';
+
 class HomeModel {
   final int totalIncome;
   final int totalExpense;
@@ -55,6 +57,30 @@ class CategorySummary {
     required this.showOnHome,
     required this.includeInDaily,
     required this.deleted,
+  });
+}
+
+// 봉투 하나(예산 카테고리 또는 저축·투자 봉투)의 그 달 내역 (홈의 봉투 카드를 누르면)
+// - transactions: 그 달 예산에서 빠진 거래 (예산 반영 달 기준, 날짜 최신순)
+// - fills: 자산에서 꺼내 그 달 이 봉투를 채운 내역
+class EnvelopeDetail {
+  final List<TransactionModel> transactions;
+  final List<EnvelopeFill> fills;
+
+  const EnvelopeDetail({required this.transactions, required this.fills});
+}
+
+class EnvelopeFill {
+  final DateTime date;
+  final int amount; // 채운 돈 (+)
+  final String assetName; // 꺼낸 자산
+  final String? memo;
+
+  const EnvelopeFill({
+    required this.date,
+    required this.amount,
+    required this.assetName,
+    this.memo,
   });
 }
 

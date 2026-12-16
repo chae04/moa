@@ -322,9 +322,9 @@ void main() {
       );
       await expectLater(
         () => transactions.addTransaction(
-          tx(type: '수입', amount: 10, title: '열한글자거래이름입니다', category: '월급'),
+          tx(type: '수입', amount: 10, title: '가' * 21, category: '월급'),
         ),
-        throwsAppException('거래명이 너무 깁니다.'),
+        throwsAppException('거래명은 20자 이내로 입력해주세요.'),
       );
     });
   });

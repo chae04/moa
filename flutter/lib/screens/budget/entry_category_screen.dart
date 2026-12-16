@@ -1,5 +1,5 @@
 // [역할] 수입·지출 카테고리 관리 화면 (월급, 식비 등. 마이페이지 → 수입·지출 카테고리 관리)
-// - 탭: 지출 / 수입. 추가, 이름 변경, 삭제
+// - 탭: 지출 / 수입. 추가, 이름 변경, 삭제, 끌어서 순서 바꾸기 (거래 입력의 카테고리 목록 순서)
 // - 거래는 카테고리 이름을 그대로 저장하므로, 이름을 바꾸거나 지워도 지난 거래와 통계의 이름은 그대로
 
 import 'package:flutter/material.dart';
@@ -61,7 +61,8 @@ class _EntryCategoryScreenState extends State<EntryCategoryScreen> {
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: inputDecoration('카테고리 이름 (10자 이내)'),
+          decoration: inputDecoration('카테고리 이름 (10자)').copyWith(counterText: ''),
+          maxLength: 10,
           onSubmitted: (v) => Navigator.pop(context, v),
         ),
         actions: [
@@ -122,31 +123,70 @@ class _EntryCategoryScreenState extends State<EntryCategoryScreen> {
     }
   }
 
+  // 끌어서 놓았을 때: 화면 순서를 먼저 바꾸고 저장. 실패하면 저장된 순서로 다시 불러옴
+  Future<void> _onReorder(String kind, int oldIndex, int newIndex) async {
+    // 아래로 옮기면 Flutter가 "빼기 전" 기준 위치를 주므로 하나 당김
+    if (newIndex > oldIndex) newIndex -= 1;
+    if (newIndex == oldIndex) return;
+    final list = _lists[kind]!;
+    setState(() => list.insert(newIndex, list.removeAt(oldIndex)));
+    try {
+      await _repo.reorderCategories(kind, list.map((c) => c.id).toList());
+    } catch (e) {
+      _showError(e, '순서를 바꾸지 못했어요.');
+      await _load();
+    }
+  }
+
   Widget _buildList(String kind) {
     final list = _lists[kind]!;
     return Column(
       children: [
+        if (list.length > 1)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Text(
+              '오른쪽 ≡ 를 잡고 끌면 순서를 바꿀 수 있어요 (거래 입력 목록도 이 순서)',
+              style: TextStyle(fontSize: 11, color: Colors.grey[500]),
+            ),
+          ),
         Expanded(
-          child: ListView.separated(
-            padding: const EdgeInsets.symmetric(vertical: 12),
+          // 끌어서 순서 바꾸기 (손잡이를 잡았을 때만 끌리게 → 스크롤과 안 헷갈림)
+          child: ReorderableListView.builder(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            buildDefaultDragHandles: false,
             itemCount: list.length,
-            separatorBuilder: (context, index) => Divider(color: Colors.grey[200]),
+            onReorder: (oldIndex, newIndex) => _onReorder(kind, oldIndex, newIndex),
             itemBuilder: (context, index) {
               final c = list[index];
-              return ListTile(
-                title: Text(c.name),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      onPressed: () => _rename(c),
-                      icon: Icon(Icons.edit_outlined, color: Colors.grey),
-                    ),
-                    IconButton(
-                      onPressed: () => _delete(c),
-                      icon: Icon(Icons.delete_outline, color: primaryColor),
-                    ),
-                  ],
+              return Container(
+                key: ValueKey(c.id),
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: Colors.grey[200]!)),
+                ),
+                child: ListTile(
+                  title: Text(c.name),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        onPressed: () => _rename(c),
+                        icon: Icon(Icons.edit_outlined, color: Colors.grey),
+                      ),
+                      IconButton(
+                        onPressed: () => _delete(c),
+                        icon: Icon(Icons.delete_outline, color: primaryColor),
+                      ),
+                      // 끌기 손잡이
+                      ReorderableDragStartListener(
+                        index: index,
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 4),
+                          child: Icon(Icons.drag_handle, color: Colors.grey),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               );
             },

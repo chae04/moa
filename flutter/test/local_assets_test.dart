@@ -372,7 +372,7 @@ void main() {
         date: monthStart,
         source: DepositSource.envelope,
       );
-      expect((await monthTx()).single.title, '청년미래적금 202'); // 앞 10자
+      expect((await monthTx()).single.title, '청년미래적금 2026년'); // 자산 이름 그대로 (20자 이내)
     });
   });
 
@@ -719,6 +719,63 @@ void main() {
       h = await home.getHome(now.year, now.month);
       expect(h.investEnvelope.filled, 0);
       expect((await only()).balance, 100000);
+    });
+  });
+
+  group('예산 봉투 내역', () {
+    test('카테고리 봉투: 그 달 그 카테고리에서 나간 거래(미리 넣은 것 포함) + 채운 돈', () async {
+      final living = await livingId();
+      TransactionModel spend(int amount, DateTime date) => TransactionModel(
+        title: '지출',
+        amount: amount,
+        type: '지출',
+        category: '식비',
+        budgetCategoryId: living,
+        date: date,
+      );
+      await transactions.addTransaction(spend(1000, today));
+      await transactions.addTransaction(
+        spend(2000, DateTime(now.year, now.month + 1, 3)),
+      ); // 미리 입력
+      await transactions.addTransaction(
+        TransactionModel(
+          title: '다른',
+          amount: 5,
+          type: '지출',
+          category: '식비',
+          fundSource: '저축',
+          date: today,
+        ),
+      ); // 다른 봉투
+      await assets.addAsset(asset(), initialAmount: 10000);
+      await assets.fillBudget(
+        assetId: (await only()).id,
+        amount: 3000,
+        date: monthStart,
+        categoryId: living,
+      );
+
+      final d = await home.getEnvelopeDetail(now.year, now.month, categoryId: living);
+      expect(d.transactions.map((t) => t.amount).toSet(), {1000, 2000});
+      expect(d.fills.single.amount, 3000);
+      expect(d.fills.single.assetName, '청년미래적금');
+    });
+
+    test('저축 봉투: 봉투에서 넣은 저축 거래', () async {
+      await assets.addAsset(asset());
+      await assets.deposit(
+        assetId: (await only()).id,
+        amount: 7000,
+        date: monthStart,
+        source: DepositSource.envelope,
+      );
+      final d = await home.getEnvelopeDetail(now.year, now.month, envelope: '저축');
+      expect(d.transactions.single.amount, 7000);
+      expect(d.transactions.single.assetName, '청년미래적금');
+      expect(
+        (await home.getEnvelopeDetail(now.year, now.month, envelope: '투자')).transactions,
+        isEmpty,
+      );
     });
   });
 

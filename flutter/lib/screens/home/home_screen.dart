@@ -7,6 +7,7 @@ import 'package:moa/screens/transaction/transaction_type_screen.dart';
 import 'package:moa/data/app_repositories.dart';
 import 'package:moa/data/repositories.dart';
 import 'package:moa/widgets/budget_card.dart';
+import 'package:moa/screens/home/envelope_detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final DateTime focusedDay;
@@ -91,6 +92,22 @@ class _HomeScreenState extends State<HomeScreen> {
       final message = errorMessage(e, '홈 정보를 불러오지 못했어요.');
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
     }
+  }
+
+  // 봉투 카드를 누르면 그 달 그 봉투의 내역. 돌아오면 홈 다시 읽기 (거래를 고쳤을 수 있으므로)
+  Future<void> _openEnvelope(String name, {int? categoryId, String? envelope}) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => EnvelopeDetailScreen(
+          month: DateTime(_focusedDay.year, _focusedDay.month),
+          name: name,
+          categoryId: categoryId,
+          envelope: envelope,
+        ),
+      ),
+    );
+    _loadData(year: _focusedDay.year, month: _focusedDay.month);
   }
 
   // 수입/지출/저축/투자를 한 줄에 하나씩 표시 (왼쪽 이름, 오른쪽 금액)
@@ -238,6 +255,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         budget: category.budget,
                         carryover: category.carryover,
                         filled: category.filled,
+                        onTap: () =>
+                            _openEnvelope(category.name, categoryId: category.categoryId),
                       ),
                   ],
 
@@ -259,6 +278,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         budget: envelope.budget,
                         carryover: envelope.carryover,
                         filled: envelope.filled,
+                        // '저축 봉투' → '저축'
+                        onTap: () => _openEnvelope(name, envelope: name.split(' ').first),
                       ),
                 ],
               ),

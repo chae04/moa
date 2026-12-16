@@ -236,6 +236,54 @@ class LocalHomeRepository implements HomeRepository {
     return (byCategory: byCategory, saving: saving, invest: invest);
   }
 
+  @override
+  Future<EnvelopeDetail> getEnvelopeDetail(
+    int year,
+    int month, {
+    int? categoryId,
+    String? envelope,
+  }) async {
+    final yearMonth = monthOf(DateTime(year, month));
+    // 이 봉투에서 나간 거래인지 (홈 사용액과 같은 규칙)
+    bool fromThis(TransactionRow t) {
+      if (categoryId != null) return t.budgetCategoryId == categoryId;
+      final isAuto = t.sourceTransactionId != null;
+      return t.fundSource == envelope || (isAuto && t.type == envelope);
+    }
+
+    final rows = await _budgetRows((m) => m == yearMonth);
+    final transactions = await _transactions.getByIds([
+      for (final t in rows)
+        if (fromThis(t)) t.id,
+    ]);
+
+    // 이 봉투를 채운 자산 내역 (예산 반영 달 기준) + 자산 이름
+    final query =
+        _db.select(_db.assetEntries).join([
+          innerJoin(_db.assets, _db.assets.id.equalsExp(_db.assetEntries.assetId)),
+        ])..where(
+          categoryId != null
+              ? _db.assetEntries.fillCategoryId.equals(categoryId)
+              : _db.assetEntries.fillEnvelope.equals(envelope ?? ''),
+        );
+    final fills = [
+      for (final row in await query.get())
+        if (budgetMonthOf(
+              row.readTable(_db.assetEntries).date,
+              row.readTable(_db.assetEntries).createdAt,
+            ) ==
+            yearMonth)
+          EnvelopeFill(
+            date: row.readTable(_db.assetEntries).date,
+            amount: -row.readTable(_db.assetEntries).amount,
+            assetName: row.readTable(_db.assets).name,
+            memo: row.readTable(_db.assetEntries).memo,
+          ),
+    ]..sort((a, b) => b.date.compareTo(a.date));
+
+    return EnvelopeDetail(transactions: transactions, fills: fills);
+  }
+
   // 예산 반영 달이 include를 만족하는 거래 행 (사용액 계산용)
   // - 거래가 많지 않아 전체를 읽고 Dart에서 고름 (반영 달 = 날짜의 달과 입력한 달 중 이른 달)
   Future<List<TransactionRow>> _budgetRows(

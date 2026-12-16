@@ -20,6 +20,7 @@ class LocalTransactionRepository implements TransactionRepository {
   static const saving = '저축';
   static const invest = '투자';
   static const asset = '자산'; // fundSource: 자산에서 출금해 쓴 지출
+  static const maxTitleLength = 20; // 거래명 최대 글자 수 (입력칸 제목에도 표시)
   static const _types = {income, expense, saving, invest};
 
   final AppDatabase _db;
@@ -30,9 +31,20 @@ class LocalTransactionRepository implements TransactionRepository {
     _validateYearMonth(year, month);
     final start = DateTime(year, month, 1);
     final end = DateTime(year, month + 1, 1); // 다음 달 1일 (13월이면 Dart가 다음 해 1월로 처리)
+    return _load(
+      _db.transactions.date.isBiggerOrEqualValue(start) &
+          _db.transactions.date.isSmallerThanValue(end),
+    );
+  }
 
-    // 출처 카테고리 이름도 같이 (삭제된 카테고리여도 이름이 나오게 LEFT JOIN, 서버 LEFT JOIN FETCH와 같음)
-    // 자산 입출금 거래면 자산 이름도 같이 (내역 → 자산)
+  // id로 여러 거래 읽기 (예산 봉투 내역처럼 날짜가 아닌 기준으로 고른 거래). 날짜 최신순
+  Future<List<TransactionModel>> getByIds(List<int> ids) =>
+      ids.isEmpty ? Future.value(const []) : _load(_db.transactions.id.isIn(ids));
+
+  // 조건에 맞는 거래를 모델로 (날짜 최신순)
+  // - 출처 카테고리 이름도 같이 (삭제된 카테고리여도 이름이 나오게 LEFT JOIN, 서버 LEFT JOIN FETCH와 같음)
+  // - 자산 입출금 거래면 자산 이름도 같이 (내역 → 자산)
+  Future<List<TransactionModel>> _load(Expression<bool> where) async {
     final query =
         _db.select(_db.transactions).join([
             leftOuterJoin(
@@ -45,10 +57,7 @@ class LocalTransactionRepository implements TransactionRepository {
             ),
             leftOuterJoin(_db.assets, _db.assets.id.equalsExp(_db.assetEntries.assetId)),
           ])
-          ..where(
-            _db.transactions.date.isBiggerOrEqualValue(start) &
-                _db.transactions.date.isSmallerThanValue(end),
-          )
+          ..where(where)
           ..orderBy([
             OrderingTerm.desc(_db.transactions.date),
             OrderingTerm.desc(_db.transactions.id),
@@ -160,7 +169,9 @@ class LocalTransactionRepository implements TransactionRepository {
   void _validateBasic(TransactionModel t) {
     final title = t.title.trim();
     if (title.isEmpty) throw const AppException('거래명을 입력해주세요.');
-    if (title.length > 10) throw const AppException('거래명이 너무 깁니다.');
+    if (title.length > maxTitleLength) {
+      throw const AppException('거래명은 20자 이내로 입력해주세요.');
+    }
     if (t.amount <= 0) throw const AppException('금액은 0보다 커야 합니다.');
     if (!_types.contains(t.type)) {
       throw const AppException('거래 유형은 수입, 지출, 저축, 투자 중 하나여야 합니다.');

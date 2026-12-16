@@ -241,7 +241,9 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
                   // 이름
                   TextField(
                     controller: _name,
-                    decoration: inputDecoration('이름').copyWith(hintText: '예: 청년미래적금'),
+                    decoration: inputDecoration(
+                      '이름 (20자)',
+                    ).copyWith(hintText: '예: 청년미래적금'),
                     maxLength: 20,
                     autofocus: !_isEdit,
                     textInputAction: TextInputAction.next,

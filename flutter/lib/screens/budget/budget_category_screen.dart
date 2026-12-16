@@ -59,7 +59,8 @@ class _BudgetCategoryScreenState extends State<BudgetCategoryScreen> {
             children: [
               TextField(
                 controller: controller,
-                decoration: inputDecoration('카테고리 이름'),
+                decoration: inputDecoration('카테고리 이름 (10자)').copyWith(counterText: ''),
+                maxLength: 10,
                 autofocus: true,
               ),
               SizedBox(height: 16),

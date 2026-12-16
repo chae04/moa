@@ -613,8 +613,11 @@ class LocalAssetRepository implements AssetRepository {
     return row;
   }
 
-  // 거래명은 10자 제한이라 자산 이름이 길면 자름 (예: "청년미래적금 2026년" → "청년미래적금 202")
-  static String _title(String name) => name.length > 10 ? name.substring(0, 10) : name;
+  // 입출금으로 만드는 거래의 거래명 = 자산 이름 (자산 이름·거래명 모두 최대 20자라 자를 일 없음, 혹시 몰라 한 번 더)
+  static String _title(String name) =>
+      name.length > LocalTransactionRepository.maxTitleLength
+      ? name.substring(0, LocalTransactionRepository.maxTitleLength)
+      : name;
 
   static String? _blankToNull(String? s) {
     final t = s?.trim();

@@ -307,7 +307,10 @@ class _TransactionScreenState extends State<TransactionFormScreen> {
                         SizedBox(height: 20),
                         TextField(
                           controller: transactionName,
-                          decoration: inputDecoration('거래명'),
+                          decoration: inputDecoration(
+                            '거래명 (20자)',
+                          ).copyWith(counterText: ''), // 글자 수 세는 숫자는 숨김 (제목에 제한 표시)
+                          maxLength: 20, // 20자 넘게는 입력 안 됨
                           focusNode: _nameFocus,
                           keyboardType: TextInputType.text,
                           textInputAction: TextInputAction.next,
@@ -434,7 +437,10 @@ class _TransactionScreenState extends State<TransactionFormScreen> {
                         // 메모
                         TextField(
                           controller: transactionMemo,
-                          decoration: inputDecoration('메모'),
+                          decoration: inputDecoration(
+                            '메모 (255자)',
+                          ).copyWith(counterText: ''),
+                          maxLength: 255,
                           keyboardType: TextInputType.multiline,
                           focusNode: _memoFocus,
                           maxLines: 3,

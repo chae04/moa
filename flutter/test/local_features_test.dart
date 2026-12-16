@@ -327,6 +327,20 @@ void main() {
       expect((await entries.getCategories('지출')).any((c) => c.name == '의료'), false);
     });
 
+    test('순서 바꾸기: 그 순서대로 목록이 나오고, 다른 종류 id가 섞이면 거절', () async {
+      final expense = await entries.getCategories('지출');
+      final reversed = expense.reversed.map((c) => c.id).toList();
+      await entries.reorderCategories('지출', reversed);
+      expect((await entries.getCategories('지출')).map((c) => c.id), reversed);
+      expect((await entries.getCategories('수입')).first.name, '월급'); // 수입은 그대로
+
+      final income = await entries.getCategories('수입');
+      await expectLater(
+        () => entries.reorderCategories('지출', [...reversed.skip(1), income.first.id]),
+        throwsAppException('카테고리 목록이 바뀌었어요. 화면을 새로고침한 뒤 다시 시도해주세요.'),
+      );
+    });
+
     test('종류마다 최소 1개 유지', () async {
       final income = await entries.getCategories('수입');
       for (final c in income.skip(1)) {

@@ -1,5 +1,6 @@
 // [역할] 수입·지출 카테고리의 로컬 구현 (entry_categories 테이블)
 // - 규칙: 이름 1~10자, 같은 종류(수입/지출) 안에서 이름 중복 불가, 종류마다 최소 1개 유지
+// - 표시 순서(order_index)를 바꿀 수 있음: 관리 화면에서 끌어서 → 거래 입력의 카테고리 목록도 이 순서
 // - 삭제는 소프트 삭제. 거래는 이름 문자열을 저장하므로 지난 거래·통계는 영향 없음
 
 import 'package:drift/drift.dart';
@@ -64,6 +65,23 @@ class LocalEntryCategoryRepository implements EntryCategoryRepository {
     await (_db.update(_db.entryCategories)..where((c) => c.id.equals(id))).write(
       const EntryCategoriesCompanion(isDeleted: Value(true)),
     );
+  }
+
+  @override
+  Future<void> reorderCategories(String kind, List<int> orderedIds) async {
+    // 지금 그 종류의 활성 카테고리와 정확히 같은 id들인지 (빠지거나 중복되거나 다른 종류가 섞이면 거절)
+    final activeIds = (await _active(kind)).map((c) => c.id).toSet();
+    if (orderedIds.length != activeIds.length ||
+        !orderedIds.toSet().containsAll(activeIds)) {
+      throw const AppException('카테고리 목록이 바뀌었어요. 화면을 새로고침한 뒤 다시 시도해주세요.');
+    }
+    // 하나의 트랜잭션: 중간에 실패하면 원래 순서 그대로
+    await _db.transaction(() async {
+      for (var i = 0; i < orderedIds.length; i++) {
+        await (_db.update(_db.entryCategories)..where((c) => c.id.equals(orderedIds[i])))
+            .write(EntryCategoriesCompanion(orderIndex: Value(i)));
+      }
+    });
   }
 
   // ---- 내부 도우미 ----

@@ -60,7 +60,7 @@ class RatioItems extends Table {
 class Transactions extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get title =>
-      text().withLength(min: 1, max: 10)(); // 서버 TransactionRequest와 같은 10자 제한
+      text().withLength(min: 1, max: 20)(); // 거래명 20자 (서버는 10자였지만 짧아서 늘림, 2026-12)
   IntColumn get amount => integer()(); // 원 단위 (소수 없음)
   TextColumn get type => text()(); // 수입 / 지출 / 저축 / 투자
   TextColumn get category => text()(); // 지출·수입 카테고리 이름. 저축·투자는 유형 이름. 통계는 이 문자열로 집계

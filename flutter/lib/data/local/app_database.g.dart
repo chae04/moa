@@ -985,7 +985,7 @@ class $TransactionsTable extends Transactions
     false,
     additionalChecks: GeneratedColumn.checkTextLength(
       minTextLength: 1,
-      maxTextLength: 10,
+      maxTextLength: 20,
     ),
     type: DriftSqlType.string,
     requiredDuringInsert: true,

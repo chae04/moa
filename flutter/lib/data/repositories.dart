@@ -63,6 +63,14 @@ abstract interface class TransactionRepository {
 abstract interface class HomeRepository {
   // 합계, 카테고리별 예산·사용액·잔액, 일일 추천 예산
   Future<HomeModel> getHome(int year, int month);
+
+  // 봉투 하나의 그 달 내역: categoryId(예산 카테고리) 또는 envelope('저축'/'투자') 중 하나
+  Future<EnvelopeDetail> getEnvelopeDetail(
+    int year,
+    int month, {
+    int? categoryId,
+    String? envelope,
+  });
 }
 
 // 수입·지출 카테고리 (월급, 식비 등. 거래의 category 이름 목록)
@@ -78,6 +86,9 @@ abstract interface class EntryCategoryRepository {
 
   // 소프트 삭제. 종류마다 최소 1개 유지
   Future<void> deleteCategory(int id);
+
+  // orderedIds 순서대로 표시 순서를 다시 매김 (그 종류의 삭제 안 된 카테고리 id가 빠짐없이 한 번씩)
+  Future<void> reorderCategories(String kind, List<int> orderedIds);
 }
 
 // 통계

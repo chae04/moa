@@ -544,7 +544,9 @@ class _AssetEntryFormScreenState extends State<AssetEntryFormScreen> {
                   // 메모
                   TextField(
                     controller: _memo,
-                    decoration: inputDecoration('메모 (선택)').copyWith(
+                    maxLength: 255,
+                    decoration: inputDecoration('메모 (선택, 255자)').copyWith(
+                      counterText: '',
                       hintText: _source == _transfer
                           ? '예: 적금 만기 → 예금'
                           : _source == _fill
