@@ -17,6 +17,7 @@ class TransactionModel {
   String? fundSource;
   final String? assetName; // 자산 입출금 거래면 그 자산 이름 (조회할 때만 채움)
   final String? assetKind; // 그 자산의 종류 (예금/적금/파킹통장/투자). 투자 계좌 출금은 홈의 투자 합계에서 뺌
+  final DateTime? createdAt; // 입력한 때 (조회할 때만 채움). 예산 반영 달 계산에 씀
 
   TransactionModel({
     this.id = 0, // 새 거래는 생략 가능
@@ -32,7 +33,18 @@ class TransactionModel {
     this.fundSource,
     this.assetName,
     this.assetKind,
+    this.createdAt,
   });
+
+  // 예산에 반영되는 달 (날짜의 달과 입력한 달 중 이른 달). 미래 날짜로 미리 넣은 거래는 입력한 달
+  // 날짜의 달과 다를 때만 값이 있음 (같으면 null → 화면에 따로 안 보여 줌)
+  DateTime? get budgetMonthIfDifferent {
+    final created = createdAt;
+    if (created == null) return null;
+    final byDate = DateTime(date.year, date.month);
+    final byCreated = DateTime(created.year, created.month);
+    return byCreated.isBefore(byDate) ? byCreated : null;
+  }
 
   // 자동 거래 여부 (수정할 수 없으므로 화면에서 수정 버튼을 숨기는 데 사용)
   bool get isAuto => sourceTransactionId != null;

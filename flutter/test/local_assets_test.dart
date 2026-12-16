@@ -653,6 +653,19 @@ void main() {
       expect(h.savingEnvelope.remaining, 30000);
     });
 
+    test('미래 날짜로 채우면 지금 달 예산에 반영', () async {
+      await assets.addAsset(asset(), initialAmount: 10000);
+      await assets.fillBudget(
+        assetId: (await only()).id,
+        amount: 3000,
+        date: DateTime(now.year, now.month + 1, 3),
+        envelope: '저축',
+      );
+      expect((await home.getHome(now.year, now.month)).savingEnvelope.filled, 3000);
+      final next = DateTime(now.year, now.month + 1);
+      expect((await home.getHome(next.year, next.month)).savingEnvelope.filled, 0);
+    });
+
     test('규칙: 채울 곳 하나만, 현재 금액 이하', () async {
       await assets.addAsset(asset(), initialAmount: 1000);
       final id = (await only()).id;

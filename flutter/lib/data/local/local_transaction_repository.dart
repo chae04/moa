@@ -73,6 +73,7 @@ class LocalTransactionRepository implements TransactionRepository {
         fundSource: t.fundSource,
         assetName: linkedAsset?.name,
         assetKind: linkedAsset?.kind,
+        createdAt: t.createdAt,
       );
     }).toList();
   }

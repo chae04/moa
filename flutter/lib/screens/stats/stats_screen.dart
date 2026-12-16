@@ -1,5 +1,6 @@
 // [역할] 통계 화면 (하단 탭 "통계")
 // - 탭 1 "카테고리별 지출"(기본): 그 달 지출을 카테고리별 원형 그래프 + 비율·금액 목록 (큰 순)
+//   목록에서 카테고리를 누르면 그 달 그 카테고리 지출 내역 (category_transactions_screen.dart)
 // - 탭 2 "1년 추이": 1~12월 막대 = 그 달 모은 돈(수입 - 지출). 양수 파란색 위, 음수 빨간색 아래
 //   막대를 누르면 그 달의 거래 목록으로 이동 (미래 달은 이동 안 함)
 // - "모은 돈" = 수입 - 지출. 홈의 "저축"(저축 유형 합계)과 다른 값이라 이름을 구분
@@ -10,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:moa/constants/colors.dart';
 import 'package:moa/data/app_repositories.dart';
 import 'package:moa/models/stats_model.dart';
+import 'package:moa/screens/stats/category_transactions_screen.dart';
 import 'package:moa/utils/error_message.dart';
 import 'package:moa/utils/format.dart';
 
@@ -185,36 +187,52 @@ class _StatsScreenState extends State<StatsScreen> {
     );
   }
 
+  // 카테고리 한 줄 (누르면 그 달 그 카테고리 지출 내역)
   Widget _buildCategoryRow(int index, CategoryAmount item, int total) {
     final percent = total == 0 ? 0 : (item.amount * 100 / total).round();
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          Container(
-            width: 12,
-            height: 12,
-            decoration: BoxDecoration(
-              color: _palette[index % _palette.length],
-              shape: BoxShape.circle,
+    final color = _palette[index % _palette.length];
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: () async {
+        await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => CategoryTransactionsScreen(
+              month: _month,
+              category: item.category,
+              color: color,
             ),
           ),
-          SizedBox(width: 10),
-          Expanded(child: Text(item.category, style: TextStyle(fontSize: 14))),
-          SizedBox(
-            width: 48,
-            child: Text(
-              '$percent%',
-              textAlign: TextAlign.right,
-              style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+        );
+        _loadCategoryStats(); // 내역에서 고치거나 지웠을 수 있으므로 다시 읽음
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          children: [
+            Container(
+              width: 12,
+              height: 12,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
             ),
-          ),
-          SizedBox(width: 12),
-          Text(
-            formatWon(item.amount),
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-          ),
-        ],
+            SizedBox(width: 10),
+            Expanded(child: Text(item.category, style: TextStyle(fontSize: 14))),
+            SizedBox(
+              width: 48,
+              child: Text(
+                '$percent%',
+                textAlign: TextAlign.right,
+                style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+              ),
+            ),
+            SizedBox(width: 12),
+            Text(
+              formatWon(item.amount),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+            ),
+            Icon(Icons.chevron_right, size: 18, color: Colors.grey[400]), // 누를 수 있다는 표시
+          ],
+        ),
       ),
     );
   }

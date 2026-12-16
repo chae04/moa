@@ -153,10 +153,20 @@ class _AssetEntryFormScreenState extends State<AssetEntryFormScreen> {
     }
   }
 
-  // 고른 날짜가 있는 달의 홈 요약 (남은 돈 안내용이라 실패해도 조용히 넘어감)
+  // 예산 반영 달: 고른 날짜의 달과 지금 달 중 이른 달 (미래 날짜로 넣으면 지금 달 예산에 반영)
+  // (수정해도 내역을 지금 다시 만들므로 기준은 항상 지금)
+  DateTime get _budgetMonth {
+    final now = DateTime.now();
+    final byDate = DateTime(_date.year, _date.month);
+    final byNow = DateTime(now.year, now.month);
+    return byNow.isBefore(byDate) ? byNow : byDate;
+  }
+
+  // 예산 반영 달의 홈 요약 (남은 돈 안내용이라 실패해도 조용히 넘어감)
   Future<void> _loadHome() async {
     try {
-      final home = await AppRepositories.home.getHome(_date.year, _date.month);
+      final month = _budgetMonth;
+      final home = await AppRepositories.home.getHome(month.year, month.month);
       if (!mounted) return;
       setState(() => _home = home);
     } catch (_) {
@@ -353,7 +363,7 @@ class _AssetEntryFormScreenState extends State<AssetEntryFormScreen> {
       name = matches.first.name;
       remaining = matches.first.remaining;
     }
-    return '${_date.month}월 $name 남은 돈 ${formatWon(remaining)}';
+    return '${_budgetMonth.month}월 $name 남은 돈 ${formatWon(remaining)}';
   }
 
   // 출처 아래 한 줄 설명
@@ -365,7 +375,7 @@ class _AssetEntryFormScreenState extends State<AssetEntryFormScreen> {
     }
     if (_source == _spend) return '지출 거래가 같이 기록돼요 (예산 카테고리에서는 빠지지 않음)';
     if (_source == _transfer) return '가계부에는 기록되지 않고, 이 자산에서 빠져 고른 자산에 들어가요';
-    if (_source == _fill) return '가계부에는 기록되지 않고, 고른 예산이 이 날짜가 있는 달에 그만큼 늘어나요';
+    if (_source == _fill) return '가계부에는 기록되지 않고, 고른 예산이 ${_budgetMonth.month}월에 그만큼 늘어나요';
     return '가계부에는 기록되지 않고 자산 금액만 줄어요';
   }
 

@@ -266,6 +266,16 @@ class AppDatabase extends _$AppDatabase {
 // DateTime → "2026-11"
 String monthOf(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}';
 
+// 예산에 반영되는 달 "2026-12": 거래 날짜의 달과 입력한 달 중 이른 달
+// - 미래 날짜로 미리 넣은 거래는 입력한 달(지금) 예산에서 빠짐 (예: 12/16에 1/5 날짜로 넣으면 12월 예산)
+// - 지난 날짜로 넣은 거래는 그 날짜의 달 예산 (지금까지와 같음)
+// - 거래 목록·달력·지출 합계·통계는 이 값이 아니라 거래 날짜 기준
+String budgetMonthOf(DateTime date, DateTime createdAt) {
+  final byDate = monthOf(date);
+  final byCreated = monthOf(createdAt);
+  return byDate.compareTo(byCreated) <= 0 ? byDate : byCreated; // "YYYY-MM" 문자열 비교 = 월 비교
+}
+
 // 이번 달 "2026-11" (기기 시간 기준. 서버는 Asia/Seoul로 고정했지만 폰은 사용자가 있는 곳의 시간)
 String currentMonth() => monthOf(DateTime.now());
 

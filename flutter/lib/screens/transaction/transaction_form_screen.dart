@@ -109,15 +109,22 @@ class _TransactionScreenState extends State<TransactionFormScreen> {
     super.dispose();
   }
 
-  // 고른 날짜가 있는 달의 홈 요약 (봉투·카테고리 남은 돈 표시용, 실패해도 조용히 넘어감)
+  // 이 거래가 반영될 달의 홈 요약 (봉투·카테고리 남은 돈 표시용, 실패해도 조용히 넘어감)
   HomeModel? _home;
+
+  // 예산 반영 달: 고른 날짜의 달과 입력한 달(새 거래면 지금) 중 이른 달
+  // → 미래 날짜로 미리 넣는 지출은 지금 달 예산에서 빠지므로, 남은 돈도 지금 달 것을 보여 줌
+  DateTime get _budgetMonth {
+    final created = widget.transaction?.createdAt ?? DateTime.now();
+    final byDate = DateTime(selectedDate.year, selectedDate.month);
+    final byCreated = DateTime(created.year, created.month);
+    return byCreated.isBefore(byDate) ? byCreated : byDate;
+  }
 
   Future<void> _loadHome() async {
     try {
-      final home = await AppRepositories.home.getHome(
-        selectedDate.year,
-        selectedDate.month,
-      );
+      final month = _budgetMonth;
+      final home = await AppRepositories.home.getHome(month.year, month.month);
       if (mounted) setState(() => _home = home);
     } catch (_) {
       if (mounted) setState(() => _home = null);
@@ -143,7 +150,7 @@ class _TransactionScreenState extends State<TransactionFormScreen> {
       name = matches.first.name;
       remaining = matches.first.remaining;
     }
-    return '${selectedDate.month}월 $name 남은 돈 ${formatWon(remaining)}';
+    return '${_budgetMonth.month}월 $name 남은 돈 ${formatWon(remaining)}';
   }
 
   // 날짜 선택 함수 (2026년 1월부터 2년 뒤 연말까지)
@@ -496,10 +503,16 @@ class _TransactionScreenState extends State<TransactionFormScreen> {
                                         );
                                       }
                                       if (!context.mounted) return;
-                                      Navigator.popUntil(
-                                        context,
-                                        (route) => route.isFirst,
-                                      );
+                                      // 수정: 상세 화면으로 돌아가며 저장했다고 알림(true) → 상세도 닫히고 목록 새로고침
+                                      // 추가: 유형 선택 화면까지 한 번에 닫고 처음 화면으로
+                                      if (widget.transaction != null) {
+                                        Navigator.pop(context, true);
+                                      } else {
+                                        Navigator.popUntil(
+                                          context,
+                                          (route) => route.isFirst,
+                                        );
+                                      }
                                     } on FormatException {
                                       // 금액 칸이 비었거나 숫자가 아님 (int.parse 실패)
                                       if (!context.mounted) return;
@@ -533,7 +546,12 @@ class _TransactionScreenState extends State<TransactionFormScreen> {
                           width: double.infinity,
                           child: ElevatedButton(
                             onPressed: () {
-                              Navigator.popUntil(context, (route) => route.isFirst);
+                              // 수정이면 상세 화면으로, 추가면 처음 화면으로
+                              if (widget.transaction != null) {
+                                Navigator.pop(context);
+                              } else {
+                                Navigator.popUntil(context, (route) => route.isFirst);
+                              }
                             },
                             child: Text('돌아가기'),
                           ),

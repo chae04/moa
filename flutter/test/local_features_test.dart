@@ -4,6 +4,7 @@
 
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moa/data/app_exception.dart';
@@ -239,6 +240,69 @@ void main() {
       await income(lastMonth, 1000000); // 지난달 생활비 700,000을 하나도 안 씀 → 이번 달로
       final after = (await home.getHome(now.year, now.month)).todayBudget!;
       expect(after > before, true);
+    });
+  });
+
+  group('미래 날짜 거래는 입력한 달 예산에 반영', () {
+    final nextMonth = DateTime(now.year, now.month + 1, 5);
+    late int living;
+    setUp(() async => living = (await db.select(db.budgetCategories).get()).single.id);
+
+    test('다음 달 날짜로 지금 넣은 지출: 이번 달 예산에서 빠지고, 목록·지출 합계는 다음 달', () async {
+      await transactions.addTransaction(tx(type: '수입', amount: 1000000, category: '월급'));
+      await transactions.addTransaction(
+        tx(type: '지출', amount: 50000, budgetCategoryId: living, date: nextMonth),
+      );
+
+      final h = await home.getHome(now.year, now.month);
+      expect(h.categories.single.used, 50000); // 이번 달 예산에서 빠짐
+      expect(h.totalExpense, 0); // 지출 합계는 날짜 기준이라 이번 달엔 없음
+
+      final next = await home.getHome(nextMonth.year, nextMonth.month);
+      expect(next.totalExpense, 50000); // 다음 달 목록·합계에는 보임
+      expect(next.categories.single.used, 0); // 다음 달 예산에서는 안 빠짐
+      expect(next.categories.single.carryover, 700000 - 50000); // 이번 달 남은 돈이 넘어감
+
+      final listed = (await transactions.getMonthlyTransactions(
+        nextMonth.year,
+        nextMonth.month,
+      )).single;
+      expect(listed.budgetMonthIfDifferent, DateTime(now.year, now.month));
+    });
+
+    test('지난 날짜로 넣은 지출은 그 날짜의 달 예산 (지금까지와 같음)', () async {
+      final lastMonth = DateTime(now.year, now.month - 1, 10);
+      await transactions.addTransaction(
+        tx(type: '지출', amount: 7000, budgetCategoryId: living, date: lastMonth),
+      );
+      final last = await home.getHome(lastMonth.year, lastMonth.month);
+      expect(last.categories.single.used, 7000);
+      expect((await home.getHome(now.year, now.month)).categories.single.used, 0);
+      final listed = (await transactions.getMonthlyTransactions(
+        lastMonth.year,
+        lastMonth.month,
+      )).single;
+      expect(listed.budgetMonthIfDifferent, isNull);
+    });
+
+    test('지난달에 미리 넣은 이번 달 지출은 지난달 예산에 반영됨', () async {
+      final lastMonthDay = DateTime(now.year, now.month - 1, 20);
+      await db
+          .into(db.transactions)
+          .insert(
+            TransactionsCompanion.insert(
+              title: '미리 넣음',
+              amount: 9000,
+              type: '지출',
+              category: '식비',
+              budgetCategoryId: Value(living),
+              date: today,
+              createdAt: Value(lastMonthDay), // 지난달에 입력
+            ),
+          );
+      expect((await home.getHome(now.year, now.month)).categories.single.used, 0);
+      final last = DateTime(now.year, now.month - 1);
+      expect((await home.getHome(last.year, last.month)).categories.single.used, 9000);
     });
   });
 

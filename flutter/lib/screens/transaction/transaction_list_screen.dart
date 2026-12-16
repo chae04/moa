@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:moa/utils/error_message.dart';
 import 'package:moa/models/transaction_model.dart';
-import 'package:moa/screens/transaction/transaction_form_screen.dart';
 import 'package:moa/screens/transaction/transaction_type_screen.dart';
 import 'package:moa/data/app_repositories.dart';
 import 'package:moa/data/repositories.dart';
@@ -30,7 +29,7 @@ class _TransactionListScreenState extends State<TransactionListScreen> {
   final TransactionRepository _transactionService = AppRepositories.transactions;
   List<TransactionModel> transactions = []; // 선택한 날의 거래
   List<TransactionModel> _monthTransactions = []; // 그 달 전체 거래 (달력의 날짜별 지출 계산용)
-  bool _showCalendar = false; // 제목 옆 달력 버튼으로 펼치기/접기
+  bool _showCalendar = true; // 처음엔 달력. 제목 옆 달력 버튼으로 접으면 앞뒤 3일 날짜 줄
   bool isLoading = true;
   int selectedYear = DateTime.now().year;
   int selectedMonth = DateTime.now().month;
@@ -260,7 +259,16 @@ class _TransactionListScreenState extends State<TransactionListScreen> {
               ],
             ),
 
-            SizedBox(height: 16),
+            // 지금 보고 있는 달 (고른 날짜 기준. 달력을 넘기거나 날짜를 바꾸면 같이 바뀜)
+            Text(
+              '${_selectedDate.year}년 ${_selectedDate.month}월',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: Colors.grey[700],
+              ),
+            ),
+            SizedBox(height: 12),
 
             // 달력을 펼치면 한 달 달력, 접으면 앞뒤 3일 날짜 줄
             _showCalendar ? _buildCalendar() : _buildDateSlider(),
@@ -308,148 +316,14 @@ class _TransactionListScreenState extends State<TransactionListScreen> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: InkWell(
+                            // 누르면 거래 상세 (수정·삭제는 상세 화면의 버튼으로). 돌아오면 목록 다시 읽기
                             onTap: () => Navigator.push(
                               context,
                               MaterialPageRoute(
                                 builder: (context) =>
                                     TransactionDetailScreen(transaction: transaction),
                               ),
-                            ),
-                            onLongPress: () => showDialog(
-                              context: context,
-                              builder: (context) => Dialog(
-                                backgroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 24.0,
-                                    vertical: 20.0,
-                                  ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      // 거래명
-                                      Text(
-                                        transaction.title,
-                                        style: TextStyle(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      SizedBox(height: 16),
-                                      Divider(color: Colors.grey[200]),
-
-                                      // 수정 버튼 (자동 거래·자산 입출금 거래는 여기서 수정할 수 없으므로 숨김)
-                                      if (!transaction.isLocked)
-                                        ListTile(
-                                          leading: Container(
-                                            padding: EdgeInsets.all(8),
-                                            decoration: BoxDecoration(
-                                              color: Colors.blue.withValues(alpha: 0.1),
-                                              borderRadius: BorderRadius.circular(8),
-                                            ),
-                                            child: Icon(
-                                              Icons.edit,
-                                              color: Colors.blue,
-                                              size: 20,
-                                            ),
-                                          ),
-                                          title: Text('수정'),
-                                          onTap: () {
-                                            Navigator.pop(context);
-                                            Navigator.push(
-                                              context,
-                                              MaterialPageRoute(
-                                                builder: (context) =>
-                                                    TransactionFormScreen(
-                                                      transaction: transaction,
-                                                    ),
-                                              ),
-                                            ).then((_) => _loadTransactions());
-                                          },
-                                        ),
-
-                                      // 삭제 버튼
-                                      ListTile(
-                                        leading: Container(
-                                          padding: EdgeInsets.all(8),
-                                          decoration: BoxDecoration(
-                                            color: Colors.red.withValues(alpha: 0.1),
-                                            borderRadius: BorderRadius.circular(8),
-                                          ),
-                                          child: Icon(
-                                            Icons.delete,
-                                            color: Colors.red,
-                                            size: 20,
-                                          ),
-                                        ),
-                                        title: Text(
-                                          '삭제',
-                                          style: TextStyle(color: Colors.red),
-                                        ),
-                                        onTap: () async {
-                                          Navigator.pop(context); // bottomsheet 닫기
-
-                                          // 이중 확인 다이얼로그
-                                          final confirm = await showDialog<bool>(
-                                            context: context,
-                                            builder: (context) => AlertDialog(
-                                              backgroundColor: Colors.white,
-
-                                              title: Text('거래 삭제'),
-                                              content: Text(
-                                                // 수입을 지우면 자동 저축·투자도 같이 지워짐 → 미리 알림
-                                                transaction.type == '수입'
-                                                    ? '${transaction.title} 삭제할까요?\n이 수입으로 만들어진 자동 저축·투자도 함께 삭제됩니다.'
-                                                    : '${transaction.title} 삭제할까요?',
-                                              ),
-                                              actions: [
-                                                TextButton(
-                                                  onPressed: () =>
-                                                      Navigator.pop(context, false),
-                                                  child: Text('취소'),
-                                                ),
-                                                TextButton(
-                                                  onPressed: () =>
-                                                      Navigator.pop(context, true),
-                                                  child: Text(
-                                                    '삭제',
-                                                    style: TextStyle(color: Colors.red),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          );
-
-                                          if (confirm == true) {
-                                            try {
-                                              await _transactionService.deleteTransaction(
-                                                transaction.id,
-                                              );
-                                            } catch (e) {
-                                              // 이미 지워진 거래 등
-                                              if (!mounted) return;
-                                              final message = errorMessage(
-                                                e,
-                                                '삭제에 실패했어요.',
-                                              );
-                                              ScaffoldMessenger.of(
-                                                this.context,
-                                              ).showSnackBar(
-                                                SnackBar(content: Text(message)),
-                                              );
-                                            }
-                                            _loadTransactions(); // 실패해도 저장된 기준으로 목록 새로고침
-                                          }
-                                        },
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
+                            ).then((_) => _loadTransactions()),
                             child: Row(
                               children: [
                                 // 왼쪽 : 거래명, 카테고리

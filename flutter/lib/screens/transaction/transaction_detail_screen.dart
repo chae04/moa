@@ -1,6 +1,15 @@
+// [역할] 거래 상세 (거래 목록·통계 카테고리 내역에서 거래를 누르면)
+// - 아래 버튼: [수정] [삭제] → 목록 보기
+//   - 수정: 거래 폼으로. 저장하면 이 화면도 닫혀서 목록이 새 값으로 다시 읽힘
+//   - 삭제: 한 번 더 물어본 뒤 지우고 이 화면 닫기
+//   - 자동 거래·자산 입출금 거래는 여기서 수정할 수 없어서 수정 버튼 대신 안내 (삭제는 가능)
+
 import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
+import 'package:moa/data/app_repositories.dart';
 import 'package:moa/models/transaction_model.dart';
+import 'package:moa/screens/transaction/transaction_form_screen.dart';
+import 'package:moa/utils/error_message.dart';
 
 class TransactionDetailScreen extends StatefulWidget {
   final TransactionModel transaction;
@@ -131,6 +140,15 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
 
                   // 날짜
                   _buildDetailRow('날짜', date),
+                  // 미래 날짜로 미리 넣은 거래: 입력한 달 예산에서 빠졌다는 표시
+                  if (widget.transaction.budgetMonthIfDifferent != null) ...[
+                    SizedBox(height: 12),
+                    _buildDetailRow(
+                      '예산 반영',
+                      '${widget.transaction.budgetMonthIfDifferent!.year}년 '
+                          '${widget.transaction.budgetMonthIfDifferent!.month}월 예산 (입력한 달)',
+                    ),
+                  ],
                   SizedBox(height: 12),
 
                   // 메모
@@ -140,6 +158,56 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
             ),
 
             Spacer(),
+
+            // 수정할 수 없는 거래: 어디서 고치는지 안내
+            if (widget.transaction.isLocked)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  widget.transaction.isAuto
+                      ? '수입에서 자동으로 만들어진 거래라 수정할 수 없어요'
+                      : '자산 입출금 거래는 자산 탭의 입출금 내역에서 수정해요',
+                  style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+                ),
+              ),
+
+            // 수정 · 삭제 버튼
+            Row(
+              children: [
+                if (!widget.transaction.isLocked) ...[
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _edit,
+                      icon: Icon(Icons.edit_outlined, size: 18),
+                      label: Text('수정'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.blue,
+                        side: BorderSide(color: Colors.blue.withValues(alpha: 0.4)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 12),
+                ],
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _delete,
+                    icon: Icon(Icons.delete_outline, size: 18),
+                    label: Text('삭제'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.red,
+                      side: BorderSide(color: Colors.red.withValues(alpha: 0.4)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 8),
 
             // 목록 보기 버튼
             SizedBox(
@@ -153,6 +221,56 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
         ),
       ),
     );
+  }
+
+  // 수정: 거래 폼으로. 저장했으면(true) 이 화면도 닫아서 목록이 새 값으로 다시 읽히게
+  Future<void> _edit() async {
+    final saved = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => TransactionFormScreen(transaction: widget.transaction),
+      ),
+    );
+    if (saved == true && mounted) Navigator.pop(context);
+  }
+
+  // 삭제: 한 번 더 물어본 뒤 지우고 이 화면 닫기
+  Future<void> _delete() async {
+    final t = widget.transaction;
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: Colors.white,
+        title: Text('거래 삭제'),
+        content: Text(
+          t.type == '수입'
+              // 예전 버전에서 수입으로 만들어진 자동 저축·투자가 있으면 같이 지워짐
+              ? '${t.title} 삭제할까요?\n이 수입으로 만들어진 자동 저축·투자가 있으면 함께 삭제됩니다.'
+              : t.isAssetLinked
+              ? '${t.title} 삭제할까요?\n${t.assetName}의 입출금 내역도 함께 삭제됩니다.'
+              : '${t.title} 삭제할까요?',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text('취소')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text('삭제', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+
+    try {
+      await AppRepositories.transactions.deleteTransaction(t.id);
+      if (!mounted) return;
+      Navigator.pop(context); // 목록으로 (목록이 다시 읽음)
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(errorMessage(e, '삭제에 실패했어요.'))));
+    }
   }
 
   Widget _buildDetailRow(String label, String value) {
